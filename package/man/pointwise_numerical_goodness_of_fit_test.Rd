@@ -21,16 +21,18 @@ separately for each variable. Note however, that what is being tested
 depends on \code{expected}.}
 
 \item{expected}{The expected distribution. In addition to \code{numeric} values
-(forming an empiric distribution), \code{expected} can also be one of
-the following:
+(forming an empiric distribution), \code{expected} can also be one of the
+following:
 \itemize{
-\item A quantile function that returns \code{numeric} vectors . This function
-is then sampled to identify the expected distribution. The
-argument is expected to be a vector of quantile probabilities named \code{p},
-such as \code{stats::qnorm}.
+\item A quantile function that returns \code{numeric} vectors. This function
+is then sampled to identify the expected distribution. The value argument is
+expected to be a vector of quantile probabilities named \code{p}, such as in
+\code{stats::qnorm}.
 \item \code{NULL} (default): in this case, the expected distribution is considered
 to be the joined distribution of all input variables. This results in an
-\emph{independence} test.
+\emph{independence} test. If a cumulative density function \code{cdf} is also provided,
+a quantile function will be approximated, and the joined distribution will
+be ignored.
 }}
 
 \item{expected_args}{A named list of additional arguments supplied to

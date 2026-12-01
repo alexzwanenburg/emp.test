@@ -2,67 +2,78 @@
 #' @include generic_goodness_of_fit_test.R
 NULL
 
-#' Bootstrap goodness-of-fit test
+#'Bootstrap goodness-of-fit test
 #'
-#' Performs a goodness-of-fit test on continuous variables.
+#'Performs a goodness-of-fit test on continuous variables.
 #'
-#' @param ... One or more continuous variables that are to be tested. Different
-#'   types are allowed. Vectors consisting of `numeric` type data are allowed.
+#'@param ... One or more continuous variables that are to be tested. Different
+#'  types are allowed. Vectors consisting of `numeric` type data are allowed.
 #'
-#'   If more than one numeric variable is provided, tests are conducted
-#'   separately for each variable. Note however, that what is being tested
-#'   depends on `expected`.
-#' @param expected The expected distribution. In addition to `numeric` values
-#'   (forming an empiric distribution), `expected` can also be one of
-#'   the following:
+#'  If more than one numeric variable is provided, tests are conducted
+#'  separately for each variable. Note however, that what is being tested
+#'  depends on `expected`.
+#'@param expected The expected distribution. In addition to `numeric` values
+#'  (forming an empiric distribution), `expected` can also be one of the
+#'  following:
 #'
-#'   * A quantile function that returns `numeric` vectors . This function
-#'   is then sampled to identify the expected distribution. The
-#'   argument is expected to be a vector of quantile probabilities named `p`,
-#'   such as `stats::qnorm`.
+#'   * A quantile function that returns `numeric` vectors. This function
+#'  is then sampled to identify the expected distribution. The value argument is
+#'  expected to be a vector of quantile probabilities named `p`, such as in
+#'  `stats::qnorm`.
 #'
 #'   * `NULL` (default): in this case, the expected distribution is considered
-#'   to be the joined distribution of all input variables. This results in an
-#'   *independence* test.
+#'  to be the joined distribution of all input variables. This results in an
+#'   *independence* test. If a cumulative density function `cdf` is also provided,
+#'  a quantile function will be approximated, and the joined distribution will
+#'  be ignored.
 #'
-#' @param expected_args A named list of additional arguments supplied to
-#'   `expected`, if `expected` is a custom function.
-#' @param alternative The alternative hypothesis. One of `"two_sided"`
-#'   (default), `"greater"` and `"less"`. This parameter is only used if the
-#'   test is performed point-wise (`test_statistic = NULL`).
-#' @param test_statistic Test statistic computed from observed and expected
-#'   data. `test_statistic` can be one of the following:
+#'@param expected_args A named list of additional arguments supplied to
+#'  `expected`, if `expected` is a custom function.
+#'@param cdf The cumulative distribution function (used to compute test
+#'  statistics). If `expected` is `NULL` or a quantile function, the cumulative
+#'  density function is used to compute values for test statistics (if
+#'  required). The value argument is expected to be named `q`, such as in
+#'  `stats::pnorm`.
+#'@param cdf_args A named list of arguments that is provided to `cdf`.
+#'@param alternative The alternative hypothesis. One of `"two_sided"` (default),
+#'  `"greater"` and `"less"`. This parameter is only used if the test is
+#'  performed point-wise (`test_statistic = NULL`).
+#'@param test_statistic Test statistic computed from observed and expected data.
+#'  `test_statistic` can be one of the following:
 #'
 #'   * `"cramer-von-mises"`: computes the Cramér-Von Mises test statistic.
 #'
 #'   * `"anderson-darling"`: computes the Anderson-Darling test statistic.
-#'#'
-#'   * `"kolmogorov-smirnov"` (default): Computes the Kolmogorov-Smirnov test statistic.
+#'
+#'   * `"kolmogorov-smirnov"` (default): Computes the Kolmogorov-Smirnov test
+#'  statistic.
 #'
 #'   * `"kuiper"`: Computes Kuiper's test statistic.
 #'
 #'   * A custom function that returns a single positive numeric value. The
-#'   initial **two arguments** are expected to be observed numeric values and
-#'   expected numeric values, respectively.
+#'  initial **two arguments** are expected to be observed numeric values and
+#'  expected numeric values, respectively.
 #'
 #'   * `NULL`: computes a distribution under the null-hypothesis and compares
-#'   each category of the observations in a point-wise manner.
-#' @param test_statistic_args A named list of arguments that is provided to
-#'   `test_statistic`.
-#' @inheritParams difference_test
+#'  each category of the observations in a point-wise manner.
+#'@param test_statistic_args A named list of arguments that is provided to
+#'  `test_statistic`.
+#'@inheritParams difference_test
 #'
-#' @details A goodness-of-fit test assesses how closely observed data matches
-#'   expected data or distributions.
+#'@details A goodness-of-fit test assesses how closely observed data matches
+#'  expected data or distributions.
 #'
-#'   The bootstrap goodness-of-fit test is the empirical equivalent
-#'   of statistical tests such as normality tests.
+#'  The bootstrap goodness-of-fit test is the empirical equivalent of
+#'  statistical tests such as normality tests.
 #'
-#' @returns htest object
-#' @export
+#'@returns htest object
+#'@export
 numerical_goodness_of_fit_test <- function(
     ...,
     expected = NULL,
     expected_args = NULL,
+    cdf = NULL,
+    cdf_args = NULL,
     alternative = "two_sided",
     significance_level = 0.95,
     test_statistic = "kolmogorov-smirnov",
@@ -80,6 +91,8 @@ numerical_goodness_of_fit_test <- function(
       data = list(...),
       expected = expected,
       expected_args = expected_args,
+      cdf = cdf,
+      cdf_args = cdf_args,
       significance_level = significance_level,
       test_statistic = test_statistic,
       test_statistic_args = test_statistic_args
@@ -155,9 +168,13 @@ setClass(
   "empiricalNumericalGOFTest",
   contains = "empiricalGenericGOFTest",
   slots = list(
+    cdf = "ANY",
+    cdf_args = "ANY",
     alternative = "character"
   ),
   prototype = list(
+    cdf = NULL,
+    cdf_args = NULL,
     alternative = "less"
   )
 )
@@ -173,6 +190,8 @@ setMethod(
     data,
     expected,
     expected_args = NULL,
+    cdf = NULL,
+    cdf_args = NULL,
     test_statistic,
     test_statistic_args = NULL,
     ...
@@ -286,6 +305,41 @@ setMethod(
       )
     }
 
+    # Set cumulative density function
+    if (!is.null(test_statistic) && is.function(cdf)) {
+
+      # Try to compute a quantile function from cdf, because this will
+      # automatically fail if there is some value issue.
+      qf <- .quantile_from_cdf(
+        function(x) (do.call(cdf, args = c(list("q" = x), cdf_args)))
+      )
+
+      if (is.null(expected)) {
+        # Replace expected by quantile function derived from cumulative density
+        # function.
+        .Object@expected <- function(p) qf(p)
+
+      } else if (is.numeric(expected)) {
+        # CDF cannot be used with numeric expected, as expected should be
+        # generated from the same
+        rlang::abort(
+          message = "Cumulative density function cdf cannot be combined with numeric expected.",
+          class = c("emp_test_error", "input_argument_error")
+        )
+      }
+
+      .Object@cdf <- cdf
+      .Object@cdf_args <- cdf_args
+
+    } else if (!is.null(test_statistic) && is.function(expected)) {
+      # cdf is not a function, and we use expected (a quantile function) to
+      # infer the cdf.
+      cdf <- .cdf_from_quantile(
+        function(x) (do.call(expected, args = c(list("p" = x), expected_args)))
+      )
+      .Object@cdf <- function(q) cdf(q)
+    }
+
     # Set percentiles
     .Object <- .set_percentiles(object = .Object)
 
@@ -381,13 +435,24 @@ setMethod(
     # expected (empirical distributions) or a quantile function. This then
     # needs to be converted in empirical probabilities to form observed.
 
+    if (is.function(object@expected)) {
+      # Quantile function
+      qf <- object@expected
+      observed_raw <- do.call(qf, args = c(list("p" = random_values), object@expected_args))
+
+    } else {
+      # Random sample from expected.
+      observed_raw <- object@expected[as.integer(ceiling(random_values * length(object@expected)))]
+    }
+
+    browser()
     # Expected should also be converted into probabilities, with the same length
     # as observed:
     # - Using the CDF (if stored with the object)
     # - Using the CDF sampled from the quantile function (if the expected attribute is a quantile function)
     # - Using the empirical CDF (if the expected attribute is numeric)
 
-    browser()
+
     # The observed attribute contains a numeric vector with probabilities.
     observed <- integer(n_samples) + 1L
 

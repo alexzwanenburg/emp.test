@@ -8,6 +8,8 @@ numerical_goodness_of_fit_test(
   ...,
   expected = NULL,
   expected_args = NULL,
+  cdf = NULL,
+  cdf_args = NULL,
   alternative = "two_sided",
   significance_level = 0.95,
   test_statistic = "kolmogorov-smirnov",
@@ -23,37 +25,47 @@ separately for each variable. Note however, that what is being tested
 depends on \code{expected}.}
 
 \item{expected}{The expected distribution. In addition to \code{numeric} values
-(forming an empiric distribution), \code{expected} can also be one of
-the following:
+(forming an empiric distribution), \code{expected} can also be one of the
+following:
 \itemize{
-\item A quantile function that returns \code{numeric} vectors . This function
-is then sampled to identify the expected distribution. The
-argument is expected to be a vector of quantile probabilities named \code{p},
-such as \code{stats::qnorm}.
+\item A quantile function that returns \code{numeric} vectors. This function
+is then sampled to identify the expected distribution. The value argument is
+expected to be a vector of quantile probabilities named \code{p}, such as in
+\code{stats::qnorm}.
 \item \code{NULL} (default): in this case, the expected distribution is considered
 to be the joined distribution of all input variables. This results in an
-\emph{independence} test.
+\emph{independence} test. If a cumulative density function \code{cdf} is also provided,
+a quantile function will be approximated, and the joined distribution will
+be ignored.
 }}
 
 \item{expected_args}{A named list of additional arguments supplied to
 \code{expected}, if \code{expected} is a custom function.}
 
-\item{alternative}{The alternative hypothesis. One of \code{"two_sided"}
-(default), \code{"greater"} and \code{"less"}. This parameter is only used if the
-test is performed point-wise (\code{test_statistic = NULL}).}
+\item{cdf}{The cumulative distribution function (used to compute test
+statistics). If \code{expected} is \code{NULL} or a quantile function, the cumulative
+density function is used to compute values for test statistics (if
+required). The value argument is expected to be named \code{q}, such as in
+\code{stats::pnorm}.}
+
+\item{cdf_args}{A named list of arguments that is provided to \code{cdf}.}
+
+\item{alternative}{The alternative hypothesis. One of \code{"two_sided"} (default),
+\code{"greater"} and \code{"less"}. This parameter is only used if the test is
+performed point-wise (\code{test_statistic = NULL}).}
 
 \item{significance_level}{Significance level for rejecting the null
 hypothesis. The default value is 0.95, which means that the null hypothesis
 is rejected if the p-value of the test is 0.05 or smaller. Must be a number
 between 0.0 and 1.0.}
 
-\item{test_statistic}{Test statistic computed from observed and expected
-data. \code{test_statistic} can be one of the following:
+\item{test_statistic}{Test statistic computed from observed and expected data.
+\code{test_statistic} can be one of the following:
 \itemize{
 \item \code{"cramer-von-mises"}: computes the Cramér-Von Mises test statistic.
 \item \code{"anderson-darling"}: computes the Anderson-Darling test statistic.
-#'
-\item \code{"kolmogorov-smirnov"} (default): Computes the Kolmogorov-Smirnov test statistic.
+\item \code{"kolmogorov-smirnov"} (default): Computes the Kolmogorov-Smirnov test
+statistic.
 \item \code{"kuiper"}: Computes Kuiper's test statistic.
 \item A custom function that returns a single positive numeric value. The
 initial \strong{two arguments} are expected to be observed numeric values and
@@ -75,6 +87,6 @@ Performs a goodness-of-fit test on continuous variables.
 A goodness-of-fit test assesses how closely observed data matches
 expected data or distributions.
 
-The bootstrap goodness-of-fit test is the empirical equivalent
-of statistical tests such as normality tests.
+The bootstrap goodness-of-fit test is the empirical equivalent of
+statistical tests such as normality tests.
 }
