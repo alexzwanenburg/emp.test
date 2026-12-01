@@ -418,17 +418,10 @@ setMethod(
   signature(object = "empiricalNumericalGOFTest"),
   function(object, random_values, ...) {
     # Produce samples. For numerical goodness-of-fit tests, this
-    # is a vector of input observed data with a matched (random) sample of
-    # expected.
+    # is a vector of the probabilities of observed data with
     data <- object@input_data
     if (is.null(random_values)) {
       ..error_reached_unreachable_code("random_values cannot be NULL as expected is always randomised.")
-    }
-
-    # Create vectors of expected.
-    n_samples <- sum(lengths(object@input_data))
-    if (!is.numeric(object@expected)) {
-      ..error_reached_unreachable_code("The expected attribute should either be a function or a numeric vector.")
     }
 
     # Depending on the contents of expected, we need to sample observed from the
