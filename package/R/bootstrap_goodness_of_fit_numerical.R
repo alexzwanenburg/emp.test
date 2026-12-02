@@ -307,6 +307,7 @@ setMethod(
 
     # Set cumulative density function
     if (!is.null(test_statistic) && is.function(cdf)) {
+      # cdf is an external function.
 
       # Try to compute a quantile function from cdf, because this will
       # automatically fail if there is some value issue.
@@ -337,6 +338,14 @@ setMethod(
       cdf <- .cdf_from_quantile(
         function(x) (do.call(expected, args = c(list("p" = x), expected_args)))
       )
+
+      # Ensure that the cdf function has variable named "q".
+      .Object@cdf <- function(q) cdf(q)
+
+    } else if (!is.null(test_statistic) && is.numeric(.Object@expected)) {
+      cdf <- .empirical_cdf(.Object@expected)
+
+      # Ensure that the cdf function has variable named "q".
       .Object@cdf <- function(q) cdf(q)
     }
 
@@ -429,7 +438,7 @@ setMethod(
     # needs to be converted in empirical probabilities to form observed.
 
     if (is.function(object@expected)) {
-      # Quantile function
+      # Random sample from quantile function.
       qf <- object@expected
       observed_raw <- do.call(qf, args = c(list("p" = random_values), object@expected_args))
 
@@ -438,43 +447,32 @@ setMethod(
       observed_raw <- object@expected[as.integer(ceiling(random_values * length(object@expected)))]
     }
 
-    browser()
-    # Expected should also be converted into probabilities, with the same length
-    # as observed:
-    # - Using the CDF (if stored with the object)
-    # - Using the CDF sampled from the quantile function (if the expected attribute is a quantile function)
-    # - Using the empirical CDF (if the expected attribute is numeric)
-
-
-    # The observed attribute contains a numeric vector with probabilities.
-    observed <- integer(n_samples) + 1L
-
-    # Find probability thresholds for each category. The last category is
-    # dropped.
-    probability <- cumsum(object@expected)
-    probability <- probability[1L:(length(probability) - 1L)]
-    for (p in probability) {
-      observed <- observed + as.integer(random_values > p)
-    }
-
-    # Create observed and expected data based on samples.
     sampled_data <- list()
     index_start <- 1L
     for (variable in names(data)) {
-      n_samples <- sum(data[[variable]])
+      n_samples <- length(data[[variable]])
       index_end <- index_start + n_samples  - 1L
 
-      # Observed is based directly on random_values.
-      observed_count <- .convert_vector_to_counts(
-        observed[index_start:index_end],
-        categories = names(data[[variable]])
+      # Observed is the median-unbiased quantile estimator (def 8 of Hyndman and
+      # Fan).
+      observed <- (seq_len(n_samples) - 1.0 / 3.0) / (n_samples + 1.0 /3.0)
+
+      # Expected needs to be converted into probabilities, with the same length
+      # as observed:
+      # - Using the CDF (if stored with the object)
+      # - Using the CDF sampled from the quantile function (if the expected attribute is a quantile function)
+      # - Using the empirical CDF (if the expected attribute is numeric)
+      expected <- do.call(
+        object@cdf,
+        args = c(
+          list("q" = sort(observed_raw[index_start:index_end])),
+          object@cdf_args
+        )
       )
 
-      # Expected is based on the expected attribute, which contains
-      # probabilities.
       sampled_data[[variable]] <- list(
-        "observed" = observed_count,
-        "expected" = object@expected * n_samples
+        "observed" = observed,  # F_n
+        "expected" = expected  # F
       )
 
       # Increment random value index counter.
@@ -591,28 +589,33 @@ setMethod(
     # Iterate over variables.
     for (group in names(object@input_data)) {
       input_data <- object@input_data[[group]]
-      n_samples <- sum(input_data)
+      n_samples <- length(input_data)
       index_end <- index_start + n_samples  - 1L
 
-      # The observed attribute contains a numeric vector with counts, sampled
-      # from the original data.
-      observed <- integer(n_samples) + 1L
-      probability <- cumsum(input_data / n_samples)
-      probability <- probability[1L:(length(probability) - 1L)]
-      for (p in probability) {
-        observed <- observed + as.integer(random_values[index_start:index_end] > p)
-      }
+      # Random sample from observed.
+      sampled_data <- input_data[as.integer(ceiling(random_values[index_start:index_end] * n_samples))]
 
-      # Convert to counts
-      observed <- .convert_vector_to_counts(
-        observed,
-        categories = names(input_data)
+      # Observed is the median-unbiased quantile estimator (def 8 of Hyndman and
+      # Fan).
+      observed <- (seq_len(n_samples) - 1.0 / 3.0) / (n_samples + 1.0 /3.0)
+
+      # Expected needs to be converted into probabilities, with the same length
+      # as observed:
+      # - Using the CDF (if stored with the object)
+      # - Using the CDF sampled from the quantile function (if the expected attribute is a quantile function)
+      # - Using the empirical CDF (if the expected attribute is numeric)
+      expected <- do.call(
+        object@cdf,
+        args = c(
+          list("q" = sort(sampled_data)),
+          object@cdf_args
+        )
       )
 
       # Set data.
       data[[group]] <- list(
         "observed" = observed,
-        "expected" = object@expected * n_samples,
+        "expected" = expected,
         "null" = object@summary_data[[group]]
       )
     }
@@ -652,9 +655,28 @@ setMethod(
       # Collect data for point-estimates.
       data <- list()
       for (group in names(object@input_data)) {
+        n_samples <- length(object@input_data[[group]])
+
+        # Observed is the median-unbiased quantile estimator (def 8 of Hyndman and
+        # Fan).
+        observed <- (seq_len(n_samples) - 1.0 / 3.0) / (n_samples + 1.0 /3.0)
+
+        # Expected needs to be converted into probabilities, with the same length
+        # as observed:
+        # - Using the CDF (if stored with the object)
+        # - Using the CDF sampled from the quantile function (if the expected attribute is a quantile function)
+        # - Using the empirical CDF (if the expected attribute is numeric)
+        expected <- do.call(
+          object@cdf,
+          args = c(
+            list("q" = sort(object@input_data[[group]])),
+            object@cdf_args
+          )
+        )
+
         data[[group]] <- list(
-          "observed" = object@input_data[[group]],
-          "expected" = object@expected * sum(object@input_data[[group]]),
+          "observed" = observed,
+          "expected" = expected,
           "null" = object@summary_data[[group]]
         )
       }

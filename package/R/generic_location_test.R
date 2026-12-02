@@ -50,7 +50,7 @@ setMethod(
       var_name = "alternative",
       values = .Object@alternative_values
     )
-    if (alternative == "two.sided") alternative <- "two-sided"
+    if (alternative == "two.sided") alternative <- "two_sided"
     .Object@alternative <- alternative
 
     # Set percentiles.

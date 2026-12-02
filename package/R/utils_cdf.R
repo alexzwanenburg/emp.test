@@ -133,3 +133,36 @@
     ties = ties
   ))
 }
+
+
+
+.empirical_cdf <- function(x, method = "constant", yleft = 0.0, yright = 1.0, ...) {
+  if (!is.numeric(x)) {
+    stop("`x` must be a numeric vector.")
+  }
+
+  x <- x[!is.na(x)]
+  if (length(x) == 0L) {
+    stop("`x` must contain at least one non-missing value.")
+  }
+
+  x_sorted <- sort(x)
+  n <- length(x_sorted)
+
+  # Average ranks handle ties consistently with standard empirical CDFs
+  probs <- (rank(x_sorted, ties.method = "average") - 1.0 / 3.0) / (n + 1.0 /3.0)
+
+  # Collapse duplicate x values to keep strictly increasing knots for
+  # approxfun().
+  unique_idx <- !duplicated(x_sorted, fromLast = TRUE)
+
+  return(stats::approxfun(
+    x = x_sorted[unique_idx],
+    y = probs[unique_idx],
+    method = method,
+    rule = 2L,
+    yleft = yleft,
+    yright = yright,
+    ...
+  ))
+}

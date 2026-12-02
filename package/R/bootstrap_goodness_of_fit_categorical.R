@@ -723,7 +723,7 @@ setMethod(
       var_name = "alternative",
       values = c("two_sided", "two.sided", "greater", "less")
     )
-    if (alternative == "two.sided") alternative <- "two-sided"
+    if (alternative == "two.sided") alternative <- "two_sided"
     .Object@alternative <- alternative
 
     # Update percentiles.

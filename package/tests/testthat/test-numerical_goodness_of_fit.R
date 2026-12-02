@@ -10,7 +10,7 @@ testthat::test_that(
       x_2,
       test_statistic = "kolmogorov-smirnov"
     )
-    results_2 <- stats::ks.test(x_1, x_2)
+    results_2 <- stats::ks.test(x_1, c(x_1, x_2))
 
     # testthat::expect_length(results_1, 3L)
     # testthat::expect_setequal(names(results_1), c("x_1", "x_2", "all"))
