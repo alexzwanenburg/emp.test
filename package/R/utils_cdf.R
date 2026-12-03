@@ -146,11 +146,9 @@
     stop("`x` must contain at least one non-missing value.")
   }
 
-  x_sorted <- sort(x)
-  n <- length(x_sorted)
-
   # Average ranks handle ties consistently with standard empirical CDFs
-  probs <- (rank(x_sorted, ties.method = "average") - 1.0 / 3.0) / (n + 1.0 /3.0)
+  x_sorted <- sort(x)
+  probs <- .empirical_cdf_type_1_quantiles(x_sorted)
 
   # Collapse duplicate x values to keep strictly increasing knots for
   # approxfun().
@@ -165,4 +163,26 @@
     yright = yright,
     ...
   ))
+}
+
+
+
+.empirical_cdf_type_1_quantiles <- function(x) {
+  if (is.unsorted(x)) {
+    stop("x should be sorted")
+  }
+
+  probs <- rank(x, ties.method = "max") / length(x)
+  return(probs)
+}
+
+
+
+.empirical_cdf_type_8_quantiles <- function(x) {
+  if (is.unsorted(x)) {
+    stop("x should be sorted")
+  }
+
+  probs <- (rank(x, ties.method = "average") - 1.0 / 3.0) / (length(x) + 1.0 /3.0)
+  return(probs)
 }

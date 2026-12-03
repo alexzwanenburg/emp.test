@@ -453,9 +453,8 @@ setMethod(
       n_samples <- length(data[[variable]])
       index_end <- index_start + n_samples  - 1L
 
-      # Observed is the median-unbiased quantile estimator (def 8 of Hyndman and
-      # Fan).
-      observed <- (seq_len(n_samples) - 1.0 / 3.0) / (n_samples + 1.0 /3.0)
+      # Observed are quantiles of observed_raw.
+      observed <- .empirical_cdf_type_1_quantiles(seq_len(n_samples))
 
       # Expected needs to be converted into probabilities, with the same length
       # as observed:
@@ -595,9 +594,8 @@ setMethod(
       # Random sample from observed.
       sampled_data <- input_data[as.integer(ceiling(random_values[index_start:index_end] * n_samples))]
 
-      # Observed is the median-unbiased quantile estimator (def 8 of Hyndman and
-      # Fan).
-      observed <- (seq_len(n_samples) - 1.0 / 3.0) / (n_samples + 1.0 /3.0)
+      # Observed are quantiles of the input data.
+      observed <- .empirical_cdf_type_1_quantiles(seq_len(n_samples))
 
       # Expected needs to be converted into probabilities, with the same length
       # as observed:
@@ -657,9 +655,8 @@ setMethod(
       for (group in names(object@input_data)) {
         n_samples <- length(object@input_data[[group]])
 
-        # Observed is the median-unbiased quantile estimator (def 8 of Hyndman and
-        # Fan).
-        observed <- (seq_len(n_samples) - 1.0 / 3.0) / (n_samples + 1.0 /3.0)
+        # Observed are quantiles of the input data.
+        observed <- .empirical_cdf_type_1_quantiles(seq_len(n_samples))
 
         # Expected needs to be converted into probabilities, with the same length
         # as observed:
