@@ -7,7 +7,7 @@ testthat::test_that(
     # Test with two different samples against the joint empirical distribution.
     results_1 <- emp.test::numerical_goodness_of_fit_test(
       x_1,
-      x_2,
+      expected = x_2,
       test_statistic = "kolmogorov-smirnov"
     )
     results_2 <- stats::ks.test(x_1, x_2)

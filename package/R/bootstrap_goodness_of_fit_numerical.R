@@ -226,8 +226,9 @@ setMethod(
       statistic <- tryCatch(
         .compute_test_statistic(
           object = .Object,
-          observed = .Object@input_data[[1L]],
-          expected = .Object@input_data[[1L]] + 0.5  # This is dummy data for testing only.
+          x = .Object@input_data[[1L]],
+          reference_cdf = .cdf_from_quantile(.Object@input_data[[1L]]),
+          sample_emp_cdf = .cdf_from_quantile(.Object@input_data[[1L]] + 0.5)  # This is dummy data for testing only.
         ),
         error = identity
       )
@@ -272,7 +273,7 @@ setMethod(
         test_statistic_fun <- test_statistic_anderson_darling
 
       } else if (tolower(test_statistic) %in% c("ks", "kolmogorov_smirnov", "kolmogorov-smirnov")) {
-        test_statistic_fun <- test_statistic_ks
+        test_statistic_fun <- test_statistic_ks_numeric
 
       } else if (tolower(test_statistic) %in% c("kuiper")) {
         test_statistic_fun <- test_statistic_kuiper
@@ -338,12 +339,6 @@ setMethod(
       cdf <- .cdf_from_quantile(
         function(x) (do.call(expected, args = c(list("p" = x), expected_args)))
       )
-
-      # Ensure that the cdf function has variable named "q".
-      .Object@cdf <- function(q) cdf(q)
-
-    } else if (!is.null(test_statistic) && is.numeric(.Object@expected)) {
-      cdf <- .empirical_cdf(.Object@expected)
 
       # Ensure that the cdf function has variable named "q".
       .Object@cdf <- function(q) cdf(q)
@@ -433,18 +428,40 @@ setMethod(
       ..error_reached_unreachable_code("random_values cannot be NULL as expected is always randomised.")
     }
 
+    # Set reference CDF and values where the cdf should be sampled.
+    cdf_sample_points <- NULL
+    if (is.function(object@cdf)) {
+      # user-provided CDF
+      ref_cdf <- object@cdf
+
+    } else if (is.numeric(object@expected)) {
+      # empirical CDF
+      ref_cdf <- .empirical_cdf(object@expected)
+      cdf_sample_points <- object@expected
+
+    } else if (is.function(object@expected)) {
+      # CDF from quantile function.
+      ref_cdf <- .quantile_from_cdf(object@expected)
+
+    } else {
+      rlang::abort(
+        "reference_cdf should be a function or NULL",
+        class = "emp_test_error"
+      )
+    }
+
     # Depending on the contents of expected, we need to sample observed from the
     # expected (empirical distributions) or a quantile function. This then
     # needs to be converted in empirical probabilities to form observed.
-
     if (is.function(object@expected)) {
       # Random sample from quantile function.
       qf <- object@expected
-      observed_raw <- do.call(qf, args = c(list("p" = random_values), object@expected_args))
+      sampled_values <- do.call(qf, args = c(list("p" = random_values), object@expected_args))
 
     } else {
-      # Random sample from expected.
-      observed_raw <- object@expected[as.integer(ceiling(random_values * length(object@expected)))]
+      # Random sample from expected, because we are trying to populate the test
+      # statistic distribution under the null hypothesis.
+      sampled_values <- object@expected[as.integer(ceiling(random_values * length(object@expected)))]
     }
 
     sampled_data <- list()
@@ -453,38 +470,21 @@ setMethod(
       n_samples <- length(data[[variable]])
       index_end <- index_start + n_samples  - 1L
 
-      # Observed are quantiles of observed_raw.
-      observed <- .empirical_cdf_type_1_quantiles(seq_len(n_samples))
+      # Sampled values for the current variable.
+      x <- sampled_values[index_start:index_end]
 
-      # Expected needs to be converted into probabilities, with the same length
-      # as observed:
-      # - Using the CDF (if stored with the object)
-      # - Using the CDF sampled from the quantile function (if the expected attribute is a quantile function)
-      # - Using the empirical CDF (if the expected attribute is numeric)
-      expected <- do.call(
-        object@cdf,
-        args = c(
-          list("q" = sort(observed_raw[index_start:index_end])),
-          object@cdf_args
-        )
-      )
+      # Set sample empirical cdf (only if )
+      sample_emp_cdf <- .empirical_cdf(x)
 
+      # Set data for tests.
       sampled_data[[variable]] <- list(
-        "observed" = observed,  # F_n
-        "expected" = expected  # F
+        "x" = sort(unique(c(x, cdf_sample_points))),
+        "reference_cdf" = ref_cdf,  # F_n
+        "sample_emp_cdf" = sample_emp_cdf  # F
       )
 
       # Increment random value index counter.
       index_start <- index_end + 1L
-    }
-
-    # Add "all" test, which relies on the test-statistic computed against the
-    # concatenated distribution.
-    if (length(data) > 1L) {
-      sampled_data[["all"]] <- list(
-        "observed" = c(lapply(sampled_data, function(x) (x$observed)), recursive = TRUE),
-        "expected" = c(lapply(sampled_data, function(x) (x$expected)), recursive = TRUE)
-      )
     }
 
     return(sampled_data)
@@ -511,8 +511,9 @@ setMethod(
       function(x, object) {
         .compute_test_statistic(
           object = object,
-          observed = x$observed,
-          expected = x$expected
+          x = x$x,
+          reference_cdf = x$reference_cdf,
+          sample_emp_cdf = x$sample_emp_cdf
         )
       },
       object = object
@@ -530,8 +531,9 @@ setMethod(
   signature(object = "empiricalNumericalGOFTest"),
   function(
     object,
-    observed,
-    expected
+    x,
+    reference_cdf,
+    sample_emp_cdf
   ) {
     if (!is.function(object@summary_function)) {
       ..error_reached_unreachable_code("test_statistic should be a function")
@@ -540,7 +542,11 @@ setMethod(
     return(do.call(
       object@summary_function,
       args = c(
-        list(observed, expected),
+        list(
+          "x" = x,
+          "reference_cdf" = reference_cdf,
+          "sample_emp_cdf" = sample_emp_cdf
+        ),
         object@summary_function_args
       )
     ))
@@ -585,6 +591,28 @@ setMethod(
     data <- list()
     index_start <- 1L
 
+    # Set reference CDF and values where the cdf should be sampled.
+    cdf_sample_points <- NULL
+    if (is.function(object@cdf)) {
+      # user-provided CDF
+      ref_cdf <- object@cdf
+
+    } else if (is.numeric(object@expected)) {
+      # empirical CDF
+      ref_cdf <- .empirical_cdf(object@expected)
+      cdf_sample_points <- object@expected
+
+    } else if (is.function(object@expected)) {
+      # CDF from quantile function.
+      ref_cdf <- .quantile_from_cdf(object@expected)
+
+    } else {
+      rlang::abort(
+        "reference_cdf should be a function or NULL",
+        class = "emp_test_error"
+      )
+    }
+
     # Iterate over variables.
     for (group in names(object@input_data)) {
       input_data <- object@input_data[[group]]
@@ -592,39 +620,21 @@ setMethod(
       index_end <- index_start + n_samples  - 1L
 
       # Random sample from observed.
-      sampled_data <- input_data[as.integer(ceiling(random_values[index_start:index_end] * n_samples))]
+      x <- input_data[as.integer(ceiling(random_values[index_start:index_end] * n_samples))]
 
-      # Observed are quantiles of the input data.
-      observed <- .empirical_cdf_type_1_quantiles(seq_len(n_samples))
+      # Set sample empirical cdf (only if )
+      sample_emp_cdf <- .empirical_cdf(x)
 
-      # Expected needs to be converted into probabilities, with the same length
-      # as observed:
-      # - Using the CDF (if stored with the object)
-      # - Using the CDF sampled from the quantile function (if the expected attribute is a quantile function)
-      # - Using the empirical CDF (if the expected attribute is numeric)
-      expected <- do.call(
-        object@cdf,
-        args = c(
-          list("q" = sort(sampled_data)),
-          object@cdf_args
-        )
-      )
-
-      # Set data.
+      # Set data for tests.
       data[[group]] <- list(
-        "observed" = observed,
-        "expected" = expected,
+        "x" = sort(unique(c(x, cdf_sample_points))),
+        "reference_cdf" = ref_cdf,  # F_n
+        "sample_emp_cdf" = sample_emp_cdf,  # F
         "null" = object@summary_data[[group]]
       )
-    }
 
-    # Add all
-    if (length(object@input_data) > 1L) {
-      data[["all"]] <- list(
-        "observed" = c(lapply(data, function(x) (x$observed)), recursive = TRUE),
-        "expected" = c(lapply(data, function(x) (x$expected)), recursive = TRUE),
-        "null" = object@summary_data$all
-      )
+      # Increment random value index counter.
+      index_start <- index_end + 1L
     }
 
     return(.test(
@@ -652,49 +662,55 @@ setMethod(
     if (is.null(data)) {
       # Collect data for point-estimates.
       data <- list()
-      for (group in names(object@input_data)) {
-        n_samples <- length(object@input_data[[group]])
 
-        # Observed are quantiles of the input data.
-        observed <- .empirical_cdf_type_1_quantiles(seq_len(n_samples))
+      # Set reference CDF and values where the cdf should be sampled.
+      cdf_sample_points <- NULL
+      if (is.function(object@cdf)) {
+        # user-provided CDF
+        ref_cdf <- object@cdf
 
-        # Expected needs to be converted into probabilities, with the same length
-        # as observed:
-        # - Using the CDF (if stored with the object)
-        # - Using the CDF sampled from the quantile function (if the expected attribute is a quantile function)
-        # - Using the empirical CDF (if the expected attribute is numeric)
-        expected <- do.call(
-          object@cdf,
-          args = c(
-            list("q" = sort(object@input_data[[group]])),
-            object@cdf_args
-          )
-        )
+      } else if (is.numeric(object@expected)) {
+        # empirical CDF
+        ref_cdf <- .empirical_cdf(object@expected)
+        cdf_sample_points <- object@expected
 
-        data[[group]] <- list(
-          "observed" = observed,
-          "expected" = expected,
-          "null" = object@summary_data[[group]]
+      } else if (is.function(object@expected)) {
+        # CDF from quantile function.
+        ref_cdf <- .quantile_from_cdf(object@expected)
+
+      } else {
+        rlang::abort(
+          "reference_cdf should be a function or NULL",
+          class = "emp_test_error"
         )
       }
 
-      # Add all
-      if (length(object@input_data) > 1L) {
-        data[["all"]] <- list(
-          "observed" = c(lapply(data, function(x) (x$observed)), recursive = TRUE),
-          "expected" = c(lapply(data, function(x) (x$expected)), recursive = TRUE),
-          "null" = object@summary_data$all
+      for (group in names(object@input_data)) {
+        n_samples <- length(object@input_data[[group]])
+        # Random sample from observed.
+        x <- object@input_data[[group]]
+
+        # Set sample empirical cdf (only if )
+        sample_emp_cdf <- .empirical_cdf(x)
+
+        # Set data for tests.
+        data[[group]] <- list(
+          "x" = sort(unique(c(x, cdf_sample_points))),
+          "reference_cdf" = ref_cdf,  # F_n
+          "sample_emp_cdf" = sample_emp_cdf,  # F
+          "null" = object@summary_data[[group]]
         )
       }
     }
 
-    # Iterate for each variable and "all".
+    # Iterate for each variable.
     for (group in names(data)) {
       # Compute test statistic for the input (or bootstrapped input) data.
       obs_statistic <- .compute_test_statistic(
         object = object,
-        observed = data[[group]]$observed,
-        expected = data[[group]]$expected
+        x = data[[group]]$x,
+        reference_cdf = data[[group]]$reference_cdf,
+        sample_emp_cdf = data[[group]]$sample_emp_cdf
       )
 
       results <- ..test(

@@ -67,6 +67,36 @@ test_statistic_ks <- function(
 
 
 
+test_statistic_ks_numeric <- function(
+  x,
+  reference_cdf,
+  sample_emp_cdf = NULL
+) {
+  if (is.null(sample_emp_cdf)) {
+    observed <- .empirical_cdf_type_1_quantiles(x)
+
+  } else if (is.function(sample_emp_cdf)) {
+    observed <- sample_emp_cdf(x)
+  } else {
+    rlang::abort(
+      "sample_emp_cdf should be a function or NULL",
+      class = "emp_test_error"
+    )
+  }
+
+  if (!is.function(reference_cdf)) {
+    rlang::abort(
+      "reference_cdf should be a function or NULL",
+      class = "emp_test_error"
+    )
+  }
+  expected <- reference_cdf(x)
+
+  return(test_statistic_ks(observed = observed, expected = expected))
+}
+
+
+
 test_statistic_kuiper <- function(
     observed,
     expected
