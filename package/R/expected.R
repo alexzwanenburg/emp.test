@@ -29,7 +29,6 @@
   # quantile function ----------------------------------------------------------
   # Expected are defined by a quantile function.
   if (is.function(expected)) {
-
     x <- do.call(
       expected,
       args = c(
@@ -43,7 +42,14 @@
       "Output of expected (quantile function) should have the same length as the input p."
     }
 
-    return(expected)
+    # Create function that can be called, while keeping the arguments.
+    force(expected)
+    force(expected_args)
+    expected_fun <- function(p) {
+      do.call(expected, args = c(list("p" = p), expected_args))
+    }
+
+    return(expected_fun)
   }
 
   # If we get here, expected has an unexpected type.

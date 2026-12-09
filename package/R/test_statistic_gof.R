@@ -76,7 +76,11 @@ test_statistic_ks_numeric <- function(
     observed <- .empirical_cdf_type_1_quantiles(x)
 
   } else if (is.function(sample_emp_cdf)) {
+    # Maximum distance can occur just before or just after the jump in the
+    # empirical cdf.
+    x <- sort(c(x, x - 2.0 * .Machine$double.eps))
     observed <- sample_emp_cdf(x)
+
   } else {
     rlang::abort(
       "sample_emp_cdf should be a function or NULL",

@@ -7,28 +7,68 @@ testthat::test_that(
     # Test with two different samples against the joint empirical distribution.
     results_1 <- emp.test::numerical_goodness_of_fit_test(
       x_1,
+      x_2,
+      test_statistic = "kolmogorov-smirnov"
+    )
+
+    ref_cdf <- emp.test:::.empirical_cdf(c(x_1, x_2))
+    results_2 <- stats::ks.test(x_1, ref_cdf)
+
+    testthat::expect_length(results_1, 2L)
+    testthat::expect_setequal(names(results_1), c("x_1", "x_2"))
+    testthat::expect_lte(abs(results_1$x_1$p_value - results_2$p.value), 0.04)
+    testthat::expect_lte(results_1$x_1$p_value, 0.25)
+    testthat::expect_gte(results_1$x_1$p_value, 0.15)
+
+    # With numeric values as expected.
+    results_1 <- emp.test::numerical_goodness_of_fit_test(
+      x_1,
       expected = x_2,
       test_statistic = "kolmogorov-smirnov"
     )
-    results_2 <- stats::ks.test(x_1, x_2)
 
-    # testthat::expect_length(results_1, 3L)
-    # testthat::expect_setequal(names(results_1), c("x_1", "x_2", "all"))
-    # testthat::expect_lte(abs(results_1$all$p_value - results_2$p.value), 0.02)
-    # testthat::expect_lte(results_2$p.value, 0.05)
+    ref_cdf <- emp.test:::.empirical_cdf(x_2)  # For
+    results_2 <- stats::ks.test(x_1, ref_cdf)
 
-    # With numeric values as expected.
+    testthat::expect_length(results_1, 1L)
+    testthat::expect_equal(names(results_1), "x_1")
+    testthat::expect_lte(abs(results_1$x_1$p_value - results_2$p.value), 0.01)
+    testthat::expect_lte(results_1$x_1$p_value, 0.01)
 
-    # With quantile function as expected --> infer cumulative distribution
-    # function.
+    # With quantile function as expected. This is then used to infer the
+    # continuous cdf.
+    results_1 <- emp.test::numerical_goodness_of_fit_test(
+      x_1,
+      x_2,
+      expected = stats::qnorm,
+      expected_args = list("mean" = 1.0, "sd" = 1.0),
+      test_statistic = "kolmogorov-smirnov"
+    )
+
+    testthat::expect_length(results_1, 2L)
+    testthat::expect_setequal(names(results_1), c("x_1", "x_2"))
+    testthat::expect_gt(results_1$x_1$p_value, results_1$x_2$p_value)
+    testthat::expect_gte(results_1$x_1$p_value, 0.4)
+    testthat::expect_lte(results_1$x_2$p_value, 0.1)
+
 
     # With cumulative distribution function and NULL as expected --> infer
     # quantile function and set as expected.
+    results_1 <- emp.test::numerical_goodness_of_fit_test(
+      x_1,
+      x_2,
+      cdf = stats::pnorm,
+      cdf_args = list("mean" = 1.0, "sd" = 1.0),
+      test_statistic = "kolmogorov-smirnov"
+    )
+
 
     # With cumulative distribution function and quantile function as expected
     # --> perform internal checks if these match.
 
     # With numeric values as expected and a cumulative distribution --> error.
+
+
 
   }
 )

@@ -169,12 +169,10 @@ setClass(
   contains = "empiricalGenericGOFTest",
   slots = list(
     cdf = "ANY",
-    cdf_args = "ANY",
     alternative = "character"
   ),
   prototype = list(
     cdf = NULL,
-    cdf_args = NULL,
     alternative = "less"
   )
 )
@@ -309,16 +307,20 @@ setMethod(
     # Set cumulative density function
     if (!is.null(test_statistic) && is.function(cdf)) {
       # cdf is an external function.
+      force(cdf)
+      force(cdf_args)
 
-      # Try to compute a quantile function from cdf, because this will
-      # automatically fail if there is some value issue.
-      qf <- .quantile_from_cdf(
-        function(x) (do.call(cdf, args = c(list("q" = x), cdf_args)))
-      )
+      cdf_fun <- function(q) {
+        do.call(cdf, c(list("q" = q), cdf_args))
+      }
 
       if (is.null(expected)) {
         # Replace expected by quantile function derived from cumulative density
         # function.
+        # Try to compute a quantile function from cdf, because this will
+        # automatically fail if there is some value issue.
+        qf <- .quantile_from_cdf(cdf_fun)
+
         .Object@expected <- function(p) qf(p)
 
       } else if (is.numeric(expected)) {
@@ -331,7 +333,6 @@ setMethod(
       }
 
       .Object@cdf <- cdf
-      .Object@cdf_args <- cdf_args
 
     } else if (!is.null(test_statistic) && is.function(expected)) {
       # cdf is not a function, and we use expected (a quantile function) to
@@ -455,8 +456,7 @@ setMethod(
     # needs to be converted in empirical probabilities to form observed.
     if (is.function(object@expected)) {
       # Random sample from quantile function.
-      qf <- object@expected
-      sampled_values <- do.call(qf, args = c(list("p" = random_values), object@expected_args))
+      sampled_values <- object@expected(random_values)
 
     } else {
       # Random sample from expected, because we are trying to populate the test
@@ -473,7 +473,7 @@ setMethod(
       # Sampled values for the current variable.
       x <- sampled_values[index_start:index_end]
 
-      # Set sample empirical cdf (only if )
+      # Set sample empirical cdf.
       sample_emp_cdf <- .empirical_cdf(x)
 
       # Set data for tests.
@@ -500,9 +500,9 @@ setMethod(
     object,
     ...
   ) {
-    # Produce samples. For categorical goodness-of-fit tests, this
-    # is a vector of input observed data with a matched (random) sample of
-    # expected.
+    # Produce samples. For numerical goodness-of-fit tests, this consist of two
+    # sets of (empirical) cumulative density functions, and the values at which
+    # these should be evaluated.
     samples <- .sample_data(object, ...)
 
     # Compute test statistics
