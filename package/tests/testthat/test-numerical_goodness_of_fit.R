@@ -92,6 +92,19 @@ testthat::test_that(
       x_2,
       test_statistic = "kuiper"
     )
+    testthat::expect_length(results_1_kuiper, 2L)
+    testthat::expect_setequal(names(results_1_kuiper), c("x_1", "x_2"))
+    testthat::expect_lte(results_1_kuiper$x_1$p_value, 0.35)
+    testthat::expect_gte(results_1_kuiper$x_1$p_value, 0.30)
+    testthat::expect_lte(results_1_kuiper$x_2$p_value, 0.30)
+    testthat::expect_gte(results_1_kuiper$x_2$p_value, 0.25)
+
+    # With Cramér-von Mises test statistic
+    # results_1_cvm <- emp.test:::numerical_goodness_of_fit_test(
+    #   x_1,
+    #   x_2,
+    #   test_statistic = "cramer_von_mises"
+    # )
 
   }
 )

@@ -224,7 +224,8 @@ setMethod(
       statistic <- tryCatch(
         .compute_test_statistic(
           object = .Object,
-          x = .Object@input_data[[1L]],
+          x_sample = .Object@input_data[[1L]],
+          x_ref = .Object@input_data[[1L]] + 0.5,
           reference_cdf = .cdf_from_quantile(.Object@input_data[[1L]]),
           sample_emp_cdf = .cdf_from_quantile(.Object@input_data[[1L]] + 0.5)  # This is dummy data for testing only.
         ),
@@ -478,7 +479,8 @@ setMethod(
 
       # Set data for tests.
       sampled_data[[variable]] <- list(
-        "x" = sort(unique(c(x, cdf_sample_points))),
+        "x_sample" = x,
+        "x_ref" = cdf_sample_points,
         "reference_cdf" = ref_cdf,  # F_n
         "sample_emp_cdf" = sample_emp_cdf  # F
       )
@@ -511,7 +513,8 @@ setMethod(
       function(x, object) {
         .compute_test_statistic(
           object = object,
-          x = x$x,
+          x_sample = x$x_sample,
+          x_ref = x$x_ref,
           reference_cdf = x$reference_cdf,
           sample_emp_cdf = x$sample_emp_cdf
         )
@@ -531,7 +534,8 @@ setMethod(
   signature(object = "empiricalNumericalGOFTest"),
   function(
     object,
-    x,
+    x_sample,
+    x_ref,
     reference_cdf,
     sample_emp_cdf
   ) {
@@ -543,7 +547,8 @@ setMethod(
       object@summary_function,
       args = c(
         list(
-          "x" = x,
+          "x_sample" = x_sample,
+          "x_ref" = x_ref,
           "reference_cdf" = reference_cdf,
           "sample_emp_cdf" = sample_emp_cdf
         ),
@@ -628,7 +633,8 @@ setMethod(
 
       # Set data for tests.
       data[[group]] <- list(
-        "x" = sort(unique(c(x, cdf_sample_points))),
+        "x_sample" = x,
+        "x_ref" = cdf_sample_points,
         "reference_cdf" = ref_cdf,  # F_n
         "sample_emp_cdf" = sample_emp_cdf,  # F
         "null" = object@summary_data[[group]]
@@ -696,7 +702,8 @@ setMethod(
 
         # Set data for tests.
         data[[group]] <- list(
-          "x" = sort(unique(c(x, cdf_sample_points))),
+          "x_sample" = x,
+          "x_ref" = cdf_sample_points,
           "reference_cdf" = ref_cdf,  # F_n
           "sample_emp_cdf" = sample_emp_cdf,  # F
           "null" = object@summary_data[[group]]
@@ -709,7 +716,8 @@ setMethod(
       # Compute test statistic for the input (or bootstrapped input) data.
       obs_statistic <- .compute_test_statistic(
         object = object,
-        x = data[[group]]$x,
+        x_sample = data[[group]]$x_sample,
+        x_ref = data[[group]]$x_ref,
         reference_cdf = data[[group]]$reference_cdf,
         sample_emp_cdf = data[[group]]$sample_emp_cdf
       )

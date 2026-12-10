@@ -68,13 +68,15 @@ test_statistic_ks <- function(
 
 
 test_statistic_ks_numeric <- function(
-  x,
-  reference_cdf,
-  sample_emp_cdf = NULL,
-  ...
+    x_sample,
+    x_ref,
+    reference_cdf,
+    sample_emp_cdf = NULL,
+    ...
 ) {
+  x <- sort(unique(c(x_sample, x_ref)))
   if (is.null(sample_emp_cdf)) {
-    observed <- .empirical_cdf_type_1_quantiles(x)
+    observed <- .empirical_cdf_type_1_quantiles(x_sample)
 
   } else if (is.function(sample_emp_cdf)) {
     # Maximum distance can occur just before or just after the jump in the
@@ -112,11 +114,13 @@ test_statistic_kuiper <- function(
 
 
 test_statistic_kuiper_numeric <- function(
-    x,
+    x_sample,
+    x_ref,
     reference_cdf,
     sample_emp_cdf = NULL,
     ...
 ) {
+  x <- sort(unique(c(x_sample, x_ref)))
   if (is.null(sample_emp_cdf)) {
     observed <- .empirical_cdf_type_1_quantiles(x)
 
@@ -145,10 +149,20 @@ test_statistic_kuiper_numeric <- function(
 }
 
 
+
 test_statistic_cramer_von_mises <- function(
-    observed,
-    expected
+    x_sample,
+    reference_cdf,
+    ...
 ) {
+  if (!is.function(reference_cdf)) {
+    rlang::abort(
+      "reference_cdf should be a function or NULL",
+      class = "emp_test_error"
+    )
+  }
+  expected <- reference_cdf(x_sample)
+
   n <- length(expected)
   expected[expected < 1E-9] <- 1E-9
   expected[expected > 1.0 - 1E-9] <- 1.0 - 1E-9
