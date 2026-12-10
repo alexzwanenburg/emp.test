@@ -20,7 +20,7 @@ Imports:
   methods,
   rlang,
   rstream
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
 Collate: 
     'aaa.R'
     'generic_test.R'

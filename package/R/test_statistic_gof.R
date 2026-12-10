@@ -71,32 +71,32 @@ test_statistic_ks_numeric <- function(
     x_sample,
     x_ref,
     reference_cdf,
-    sample_emp_cdf = NULL,
     ...
 ) {
-  x <- sort(unique(c(x_sample, x_ref)))
-  if (is.null(sample_emp_cdf)) {
-    observed <- .empirical_cdf_type_1_quantiles(x_sample)
+  # Compute empirical cdf for the sample.
+  sample_emp_cdf <- .empirical_cdf(x_sample)
 
-  } else if (is.function(sample_emp_cdf)) {
-    # Maximum distance can occur just before or just after the jump in the
-    # empirical cdf.
-    x <- sort(c(x, x - 2.0 * .Machine$double.eps))
-    observed <- sample_emp_cdf(x)
+  # Maximum distance can occur just before or just after the jump in the
+  # empirical cdf.
+  x <- sort(unique(c(
+    x_sample,
+    x_sample - 2.0 * .Machine$double.eps,
+    x_ref,
+    x_ref - 2.0 * .Machine$double.eps
+  )))
 
-  } else {
-    rlang::abort(
-      "sample_emp_cdf should be a function or NULL",
-      class = "emp_test_error"
-    )
-  }
+  # Sample the sample empirical CDF at values x.
+  observed <- sample_emp_cdf(x)
 
+  # Check that the reference CDF is a function.
   if (!is.function(reference_cdf)) {
     rlang::abort(
-      "reference_cdf should be a function or NULL",
+      "reference_cdf should be a function",
       class = "emp_test_error"
     )
   }
+
+  # Sample the reference CDF at values x.
   expected <- reference_cdf(x)
 
   return(test_statistic_ks(observed = observed, expected = expected))
@@ -117,32 +117,32 @@ test_statistic_kuiper_numeric <- function(
     x_sample,
     x_ref,
     reference_cdf,
-    sample_emp_cdf = NULL,
     ...
 ) {
-  x <- sort(unique(c(x_sample, x_ref)))
-  if (is.null(sample_emp_cdf)) {
-    observed <- .empirical_cdf_type_1_quantiles(x)
+  # Compute empirical cdf for the sample.
+  sample_emp_cdf <- .empirical_cdf(x_sample)
 
-  } else if (is.function(sample_emp_cdf)) {
-    # Maximum distance can occur just before or just after the jump in the
-    # empirical cdf.
-    x <- sort(c(x, x - 2.0 * .Machine$double.eps))
-    observed <- sample_emp_cdf(x)
+  # Maximum distance can occur just before or just after the jump in the
+  # empirical cdf.
+  x <- sort(unique(c(
+    x_sample,
+    x_sample - 2.0 * .Machine$double.eps,
+    x_ref,
+    x_ref - 2.0 * .Machine$double.eps
+  )))
 
-  } else {
-    rlang::abort(
-      "sample_emp_cdf should be a function or NULL",
-      class = "emp_test_error"
-    )
-  }
+  # Sample the sample empirical CDF at values x.
+  observed <- sample_emp_cdf(x)
 
+  # Check that the reference CDF is a function.
   if (!is.function(reference_cdf)) {
     rlang::abort(
-      "reference_cdf should be a function or NULL",
+      "reference_cdf should be a function",
       class = "emp_test_error"
     )
   }
+
+  # Sample the reference CDF at values x.
   expected <- reference_cdf(x)
 
   return(test_statistic_kuiper(observed = observed, expected = expected))
@@ -157,7 +157,7 @@ test_statistic_cramer_von_mises <- function(
 ) {
   if (!is.function(reference_cdf)) {
     rlang::abort(
-      "reference_cdf should be a function or NULL",
+      "reference_cdf should be a function",
       class = "emp_test_error"
     )
   }
@@ -172,9 +172,18 @@ test_statistic_cramer_von_mises <- function(
 
 
 test_statistic_anderson_darling <- function(
-    observed,
-    expected
+    x_sample,
+    reference_cdf,
+    ...
 ) {
+  if (!is.function(reference_cdf)) {
+    rlang::abort(
+      "reference_cdf should be a function",
+      class = "emp_test_error"
+    )
+  }
+  expected <- reference_cdf(x_sample)
+
   n <- length(expected)
   expected[expected < 1E-9] <- 1E-9
   expected[expected > 1.0 - 1E-9] <- 1.0 - 1E-9

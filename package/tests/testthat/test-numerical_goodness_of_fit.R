@@ -86,7 +86,7 @@ testthat::test_that(
       class = "input_argument_error"
     )
 
-    # With kuiper's test statistic
+    # With kuiper's test statistic.
     results_1_kuiper <- emp.test::numerical_goodness_of_fit_test(
       x_1,
       x_2,
@@ -99,12 +99,19 @@ testthat::test_that(
     testthat::expect_lte(results_1_kuiper$x_2$p_value, 0.30)
     testthat::expect_gte(results_1_kuiper$x_2$p_value, 0.25)
 
-    # With Cramér-von Mises test statistic
-    # results_1_cvm <- emp.test:::numerical_goodness_of_fit_test(
-    #   x_1,
-    #   x_2,
-    #   test_statistic = "cramer_von_mises"
-    # )
+    # With Cramér-von Mises test statistic.
+    results_1_cvm <- emp.test:::numerical_goodness_of_fit_test(
+      x_1,
+      x_2,
+      test_statistic = "cramer_von_mises"
+    )
+
+    # With Anderson-Darling test statistic.
+    results_1_ad <- emp.test:::numerical_goodness_of_fit_test(
+      x_1,
+      x_2,
+      test_statistic = "anderson_darling"
+    )
 
   }
 )

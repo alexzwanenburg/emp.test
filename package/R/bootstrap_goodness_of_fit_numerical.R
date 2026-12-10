@@ -226,8 +226,7 @@ setMethod(
           object = .Object,
           x_sample = .Object@input_data[[1L]],
           x_ref = .Object@input_data[[1L]] + 0.5,
-          reference_cdf = .cdf_from_quantile(.Object@input_data[[1L]]),
-          sample_emp_cdf = .cdf_from_quantile(.Object@input_data[[1L]] + 0.5)  # This is dummy data for testing only.
+          reference_cdf = .cdf_from_quantile(.Object@input_data[[1L]])  # This is dummy data for testing only.
         ),
         error = identity
       )
@@ -474,15 +473,11 @@ setMethod(
       # Sampled values for the current variable.
       x <- sampled_values[index_start:index_end]
 
-      # Set sample empirical cdf.
-      sample_emp_cdf <- .empirical_cdf(x)
-
       # Set data for tests.
       sampled_data[[variable]] <- list(
         "x_sample" = x,
         "x_ref" = cdf_sample_points,
-        "reference_cdf" = ref_cdf,  # F_n
-        "sample_emp_cdf" = sample_emp_cdf  # F
+        "reference_cdf" = ref_cdf
       )
 
       # Increment random value index counter.
@@ -515,8 +510,7 @@ setMethod(
           object = object,
           x_sample = x$x_sample,
           x_ref = x$x_ref,
-          reference_cdf = x$reference_cdf,
-          sample_emp_cdf = x$sample_emp_cdf
+          reference_cdf = x$reference_cdf
         )
       },
       object = object
@@ -536,8 +530,7 @@ setMethod(
     object,
     x_sample,
     x_ref,
-    reference_cdf,
-    sample_emp_cdf
+    reference_cdf
   ) {
     if (!is.function(object@summary_function)) {
       ..error_reached_unreachable_code("test_statistic should be a function")
@@ -549,8 +542,7 @@ setMethod(
         list(
           "x_sample" = x_sample,
           "x_ref" = x_ref,
-          "reference_cdf" = reference_cdf,
-          "sample_emp_cdf" = sample_emp_cdf
+          "reference_cdf" = reference_cdf
         ),
         object@summary_function_args
       )
@@ -628,15 +620,11 @@ setMethod(
       # Random sample from observed.
       x <- input_data[as.integer(ceiling(random_values[index_start:index_end] * n_samples))]
 
-      # Set sample empirical cdf.
-      sample_emp_cdf <- .empirical_cdf(x)
-
       # Set data for tests.
       data[[group]] <- list(
         "x_sample" = x,
         "x_ref" = cdf_sample_points,
         "reference_cdf" = ref_cdf,  # F_n
-        "sample_emp_cdf" = sample_emp_cdf,  # F
         "null" = object@summary_data[[group]]
       )
 
@@ -697,15 +685,11 @@ setMethod(
         # Use observed directly.
         x <- object@input_data[[group]]
 
-        # Set sample empirical cdf.
-        sample_emp_cdf <- .empirical_cdf(x)
-
         # Set data for tests.
         data[[group]] <- list(
           "x_sample" = x,
           "x_ref" = cdf_sample_points,
           "reference_cdf" = ref_cdf,  # F_n
-          "sample_emp_cdf" = sample_emp_cdf,  # F
           "null" = object@summary_data[[group]]
         )
       }
@@ -718,8 +702,7 @@ setMethod(
         object = object,
         x_sample = data[[group]]$x_sample,
         x_ref = data[[group]]$x_ref,
-        reference_cdf = data[[group]]$reference_cdf,
-        sample_emp_cdf = data[[group]]$sample_emp_cdf
+        reference_cdf = data[[group]]$reference_cdf
       )
 
       results <- ..test(
