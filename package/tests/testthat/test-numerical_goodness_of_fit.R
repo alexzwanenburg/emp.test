@@ -5,7 +5,7 @@ testthat::test_that(
     x_2 <- emp.test:::.rnorm(45L, mean = 0.8, sd = 1.2, seed = 20L)
 
     # Test with two different samples against the joint empirical distribution.
-    results_1 <- emp.test::numerical_goodness_of_fit_test(
+    results_1_ks <- emp.test::numerical_goodness_of_fit_test(
       x_1,
       x_2,
       test_statistic = "kolmogorov-smirnov"
@@ -14,11 +14,11 @@ testthat::test_that(
     ref_cdf <- emp.test:::.empirical_cdf(c(x_1, x_2))
     results_2 <- stats::ks.test(x_1, ref_cdf)
 
-    testthat::expect_length(results_1, 2L)
-    testthat::expect_setequal(names(results_1), c("x_1", "x_2"))
-    testthat::expect_lte(abs(results_1$x_1$p_value - results_2$p.value), 0.04)
-    testthat::expect_lte(results_1$x_1$p_value, 0.25)
-    testthat::expect_gte(results_1$x_1$p_value, 0.15)
+    testthat::expect_length(results_1_ks, 2L)
+    testthat::expect_setequal(names(results_1_ks), c("x_1", "x_2"))
+    testthat::expect_lte(abs(results_1_ks$x_1$p_value - results_2$p.value), 0.04)
+    testthat::expect_lte(results_1_ks$x_1$p_value, 0.25)
+    testthat::expect_gte(results_1_ks$x_1$p_value, 0.15)
 
     # With numeric values as expected.
     results_1 <- emp.test::numerical_goodness_of_fit_test(
@@ -72,13 +72,26 @@ testthat::test_that(
     testthat::expect_true(abs(results_1_qf$x_1$p_value - results_1_cdf$x_1$p_value) < 0.01)
     testthat::expect_true(abs(results_1_qf$x_2$p_value - results_1_cdf$x_2$p_value) < 0.01)
 
-
-    # With cumulative distribution function and quantile function as expected
-    # --> perform internal checks if these match.
-
     # With numeric values as expected and a cumulative distribution --> error.
+    testthat::expect_error(
+      emp.test::numerical_goodness_of_fit_test(
+        x_1,
+        x_2,
+        expected = c(x_1, x_2),
+        cdf = stats::pnorm,
+        cdf_args = list("mean" = 1.0, "sd" = 1.0),
+        test_statistic = "kolmogorov-smirnov"
+      ),
+      regexp = "Cumulative density function cdf cannot be combined with numeric expected",
+      class = "input_argument_error"
+    )
 
-
+    # With kuiper's test statistic
+    results_1_kuiper <- emp.test::numerical_goodness_of_fit_test(
+      x_1,
+      x_2,
+      test_statistic = "kuiper"
+    )
 
   }
 )
