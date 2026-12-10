@@ -274,7 +274,7 @@ setMethod(
         test_statistic_fun <- test_statistic_ks_numeric
 
       } else if (tolower(test_statistic) %in% c("kuiper")) {
-        test_statistic_fun <- test_statistic_kuiper
+        test_statistic_fun <- test_statistic_kuiper_numeric
 
       } else if (tolower(test_statistic) %in% c("mean-residual-error", "mean_residual_error", "mre")) {
         test_statistic_fun <- test_statistic_mean_residual_error
