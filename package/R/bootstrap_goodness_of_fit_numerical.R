@@ -332,17 +332,17 @@ setMethod(
         )
       }
 
-      .Object@cdf <- cdf
+      .Object@cdf <- cdf_fun
 
     } else if (!is.null(test_statistic) && is.function(expected)) {
       # cdf is not a function, and we use expected (a quantile function) to
       # infer the cdf.
-      cdf <- .cdf_from_quantile(
+      cdf_fun <- .cdf_from_quantile(
         function(x) (do.call(expected, args = c(list("p" = x), expected_args)))
       )
 
       # Ensure that the cdf function has variable named "q".
-      .Object@cdf <- function(q) cdf(q)
+      .Object@cdf <- function(q) cdf_fun(q)
     }
 
     # Set percentiles
@@ -442,7 +442,7 @@ setMethod(
 
     } else if (is.function(object@expected)) {
       # CDF from quantile function.
-      ref_cdf <- .quantile_from_cdf(object@expected)
+      ref_cdf <- .cdf_from_quantile(object@expected)
 
     } else {
       rlang::abort(
@@ -593,6 +593,7 @@ setMethod(
 
     # Set reference CDF and values where the cdf should be sampled.
     cdf_sample_points <- NULL
+
     if (is.function(object@cdf)) {
       # user-provided CDF
       ref_cdf <- object@cdf
@@ -604,7 +605,7 @@ setMethod(
 
     } else if (is.function(object@expected)) {
       # CDF from quantile function.
-      ref_cdf <- .quantile_from_cdf(object@expected)
+      ref_cdf <- .cdf_from_quantile(object@expected)
 
     } else {
       rlang::abort(
@@ -622,7 +623,7 @@ setMethod(
       # Random sample from observed.
       x <- input_data[as.integer(ceiling(random_values[index_start:index_end] * n_samples))]
 
-      # Set sample empirical cdf (only if )
+      # Set sample empirical cdf.
       sample_emp_cdf <- .empirical_cdf(x)
 
       # Set data for tests.
@@ -676,7 +677,7 @@ setMethod(
 
       } else if (is.function(object@expected)) {
         # CDF from quantile function.
-        ref_cdf <- .quantile_from_cdf(object@expected)
+        ref_cdf <- .cdf_from_quantile(object@expected)
 
       } else {
         rlang::abort(
@@ -687,10 +688,10 @@ setMethod(
 
       for (group in names(object@input_data)) {
         n_samples <- length(object@input_data[[group]])
-        # Random sample from observed.
+        # Use observed directly.
         x <- object@input_data[[group]]
 
-        # Set sample empirical cdf (only if )
+        # Set sample empirical cdf.
         sample_emp_cdf <- .empirical_cdf(x)
 
         # Set data for tests.

@@ -37,7 +37,7 @@ testthat::test_that(
 
     # With quantile function as expected. This is then used to infer the
     # continuous cdf.
-    results_1 <- emp.test::numerical_goodness_of_fit_test(
+    results_1_qf <- emp.test::numerical_goodness_of_fit_test(
       x_1,
       x_2,
       expected = stats::qnorm,
@@ -45,22 +45,32 @@ testthat::test_that(
       test_statistic = "kolmogorov-smirnov"
     )
 
-    testthat::expect_length(results_1, 2L)
-    testthat::expect_setequal(names(results_1), c("x_1", "x_2"))
-    testthat::expect_gt(results_1$x_1$p_value, results_1$x_2$p_value)
-    testthat::expect_gte(results_1$x_1$p_value, 0.4)
-    testthat::expect_lte(results_1$x_2$p_value, 0.1)
+    testthat::expect_length(results_1_qf, 2L)
+    testthat::expect_setequal(names(results_1_qf), c("x_1", "x_2"))
+    testthat::expect_gt(results_1_qf$x_1$p_value, results_1_qf$x_2$p_value)
+    testthat::expect_gte(results_1_qf$x_1$p_value, 0.4)
+    testthat::expect_lte(results_1_qf$x_2$p_value, 0.1)
 
 
     # With cumulative distribution function and NULL as expected --> infer
     # quantile function and set as expected.
-    results_1 <- emp.test::numerical_goodness_of_fit_test(
+    results_1_cdf <- emp.test::numerical_goodness_of_fit_test(
       x_1,
       x_2,
       cdf = stats::pnorm,
       cdf_args = list("mean" = 1.0, "sd" = 1.0),
       test_statistic = "kolmogorov-smirnov"
     )
+    testthat::expect_length(results_1_cdf, 2L)
+    testthat::expect_setequal(names(results_1_cdf), c("x_1", "x_2"))
+    testthat::expect_gt(results_1_cdf$x_1$p_value, results_1_cdf$x_2$p_value)
+    testthat::expect_gte(results_1_cdf$x_1$p_value, 0.4)
+    testthat::expect_lte(results_1_cdf$x_2$p_value, 0.1)
+
+    # Inference of quantile function from the cumulative density function or
+    # vice versa should lead to similar results.
+    testthat::expect_true(abs(results_1_qf$x_1$p_value - results_1_cdf$x_1$p_value) < 0.01)
+    testthat::expect_true(abs(results_1_qf$x_2$p_value - results_1_cdf$x_2$p_value) < 0.01)
 
 
     # With cumulative distribution function and quantile function as expected
