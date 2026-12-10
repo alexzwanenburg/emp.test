@@ -106,7 +106,7 @@ test_statistic_kuiper <- function(
     observed,
     expected
 ) {
-  return(max(observed - expected) + max(expected - observed))
+  return(max(c(max(observed - expected), 0.0)) + max(c(max(expected - observed), 0.0)))
 }
 
 
