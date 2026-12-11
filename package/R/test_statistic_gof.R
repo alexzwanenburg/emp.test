@@ -78,12 +78,8 @@ test_statistic_ks_numeric <- function(
 
   # Maximum distance can occur just before or just after the jump in the
   # empirical cdf.
-  x <- sort(unique(c(
-    x_sample,
-    x_sample - 2.0 * .Machine$double.eps,
-    x_ref,
-    x_ref - 2.0 * .Machine$double.eps
-  )))
+  x <- unique(c(x_sample, x_ref))
+  x <- c(x, x - 2.0 * .Machine$double.eps)
 
   # Sample the sample empirical CDF at values x.
   observed <- sample_emp_cdf(x)
@@ -124,12 +120,8 @@ test_statistic_kuiper_numeric <- function(
 
   # Maximum distance can occur just before or just after the jump in the
   # empirical cdf.
-  x <- sort(unique(c(
-    x_sample,
-    x_sample - 2.0 * .Machine$double.eps,
-    x_ref,
-    x_ref - 2.0 * .Machine$double.eps
-  )))
+  x <- unique(c(x_sample, x_ref))
+  x <- c(x, x - 2.0 * .Machine$double.eps)
 
   # Sample the sample empirical CDF at values x.
   observed <- sample_emp_cdf(x)
