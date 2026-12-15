@@ -102,16 +102,40 @@ testthat::test_that(
     # With Cramér-von Mises test statistic.
     results_1_cvm <- emp.test:::numerical_goodness_of_fit_test(
       x_1,
-      x_2,
+      cdf = stats::pnorm,
+      cdf_args = list("mean" = 1.0, "sd" = 1.0),
       test_statistic = "cramer_von_mises"
     )
+
+    # Compare with the Cramér-von Mises test computed using the goftest package.
+    # This yields: p-value: 0.3665383; test-statistic: 0.1581652.
+    # results_2 <- goftest::cvm.test(
+    #   x = x_1,
+    #   null = stats::pnorm,
+    #   mean = 1.0,
+    #   sd = 1.0
+    # )
 
     # With Anderson-Darling test statistic.
     results_1_ad <- emp.test:::numerical_goodness_of_fit_test(
       x_1,
-      x_2,
+      cdf = stats::pnorm,
+      cdf_args = list("mean" = 1.0, "sd" = 1.0),
       test_statistic = "anderson_darling"
     )
 
+    # Compare with the Anderson-Darling test computed using the goftest package.
+    # This yields: p-value: 0.322665; test-statistic: 1.069003.
+    # results_2 <- goftest::ad.test(
+    #   x = x_1,
+    #   null = stats::pnorm,
+    #   mean = 1.0,
+    #   sd = 1.0
+    # )
+    testthat::expect_length(results_1_ad, 1L)
+    testthat::expect_equal(names(results_1_ad), "x_1")
+    testthat::expect_lte(results_1_ad$x_1$p_value, 0.33)
+    testthat::expect_gte(results_1_ad$x_1$p_value, 0.28)
+    testthat::expect_true(abs(results_1_ad$x_1$test_statistic_observed - 1.069003) < 1E-6)
   }
 )
