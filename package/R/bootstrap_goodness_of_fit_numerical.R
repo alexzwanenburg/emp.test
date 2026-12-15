@@ -519,7 +519,8 @@ setMethod(
       sampled_data[[variable]] <- list(
         "x_sample" = x,
         "x_ref" = cdf_sample_points,
-        "reference_cdf" = ref_cdf
+        "reference_cdf" = ref_cdf,
+        "reference_qf" = ref_qf
       )
 
       # Increment random value index counter.

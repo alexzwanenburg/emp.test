@@ -142,5 +142,18 @@ testthat::test_that(
     testthat::expect_lte(results_1_ad$x_1$p_value, 0.33)
     testthat::expect_gte(results_1_ad$x_1$p_value, 0.28)
     testthat::expect_true(abs(results_1_ad$x_1$test_statistic_observed - 1.069003) < 1E-6)
+
+    # Test using mean residual error.
+    results_1_mre <- emp.test:::numerical_goodness_of_fit_test(
+      x_1,
+      cdf = stats::pnorm,
+      cdf_args = list("mean" = 1.0, "sd" = 1.0),
+      test_statistic = "mean_residual_error"
+    )
+
+    # Test using custom test-statistic.
+
+
+    # Test using custom test-statistic and custom arguments.
   }
 )
