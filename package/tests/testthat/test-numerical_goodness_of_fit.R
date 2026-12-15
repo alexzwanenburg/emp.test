@@ -1,5 +1,5 @@
 testthat::test_that(
-  "Categorical goodness of fit test functions correctly",
+  "Numerical goodness of fit test functions correctly",
   {
     x_1 <- emp.test:::.rnorm(50L, mean = 1.0, sd = 1.0, seed = 19L)
     x_2 <- emp.test:::.rnorm(45L, mean = 0.8, sd = 1.2, seed = 20L)
@@ -115,6 +115,11 @@ testthat::test_that(
     #   mean = 1.0,
     #   sd = 1.0
     # )
+    testthat::expect_length(results_1_cvm, 1L)
+    testthat::expect_equal(names(results_1_cvm), "x_1")
+    testthat::expect_lte(results_1_cvm$x_1$p_value, 0.37)
+    testthat::expect_gte(results_1_cvm$x_1$p_value, 0.30)
+    testthat::expect_true(abs(results_1_cvm$x_1$test_statistic_observed - 0.1581652) < 1E-7)
 
     # With Anderson-Darling test statistic.
     results_1_ad <- emp.test:::numerical_goodness_of_fit_test(
