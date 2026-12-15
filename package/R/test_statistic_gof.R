@@ -174,12 +174,13 @@ test_statistic_anderson_darling <- function(
       class = "emp_test_error"
     )
   }
-  expected <- reference_cdf(x_sample)
+  expected <- reference_cdf(sort(x_sample))
 
   n <- length(expected)
   expected[expected < 1E-9] <- 1E-9
   expected[expected > 1.0 - 1E-9] <- 1.0 - 1E-9
-  return(-n - 1.0 / n * sum((2.0 * seq_along(expected) - 1.0) * (log(expected) + log(1.0 - rev(expected)))))
+
+  return(-n - 1.0 / n * sum((2.0 * seq_along(expected) - 1.0) * log(expected * (1.0 - rev(expected)))))
 }
 
 
