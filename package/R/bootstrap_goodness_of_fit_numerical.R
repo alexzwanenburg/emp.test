@@ -29,12 +29,31 @@ NULL
 #'
 #'@param expected_args A named list of additional arguments supplied to
 #'  `expected`, if `expected` is a custom function.
-#'@param cdf The cumulative distribution function (used to compute test
-#'  statistics). If `expected` is `NULL` or a quantile function, the cumulative
-#'  density function is used to compute values for test statistics (if
-#'  required). The value argument is expected to be named `q`, such as in
-#'  `stats::pnorm`.
+#'@param cdf The cumulative distribution function of the null distribution. The
+#'  value argument is expected to be named `q`, like in `stats::pnorm`. If
+#'  `expected` is `NULL`, the cumulative density function is used to compute
+#'  values for test statistics (if required). If no quantile function is
+#'  provided (`expected` or `qf`), a quantile function is computed from the
+#'  cumulative density function and used to compute values for test statistics
+#'  (if required).
+#'
+#'  `emp.test` does not check if the cumulative density function and a
+#'  separately provided quantile function correspond to the same null
+#'  distribution.
 #'@param cdf_args A named list of arguments that is provided to `cdf`.
+#'@param qf The quantile function of the null distribution. The value argument
+#'  is expected to be named `p`, like in `stats::qnorm`. The quantile function
+#'  is used for sampling under the null distribution, and for specific test
+#'  statistics.
+#'
+#'  If `expected` is `NULL`, the quantile function is used to compute values for
+#'  test statistics (if required). If no cumulated density function is provided
+#'  (`cdf`), a cumulated density function is computed from the quantile function
+#'  and used to compute values for test statistics (if required).
+#'
+#'  `emp.test` does not check if the quantile function and a separately provided
+#'  cumulative distribution function correspond to the same null distribution.
+#'@param qf_args A named list of arguments that is provided to `qf`.
 #'@param alternative The alternative hypothesis. One of `"two_sided"` (default),
 #'  `"greater"` and `"less"`. This parameter is only used if the test is
 #'  performed point-wise (`test_statistic = NULL`).
@@ -45,17 +64,36 @@ NULL
 #'
 #'   * `"anderson-darling"`: computes the Anderson-Darling test statistic.
 #'
-#'   * `"kolmogorov-smirnov"` (default): Computes the Kolmogorov-Smirnov test
+#'   * `"kolmogorov-smirnov"` (default): computes the Kolmogorov-Smirnov test
 #'  statistic.
 #'
-#'   * `"kuiper"`: Computes Kuiper's test statistic.
+#'   * `"kuiper"`: computes Kuiper's test statistic.
+#'
+#'   * `"mean-residual-error"`: computes the mean residual error as a
+#'  test statistic.
 #'
 #'   * A custom function that returns a single positive numeric value. The
-#'  initial **two arguments** are expected to be observed numeric values and
-#'  expected numeric values, respectively.
+#'  custom function receives four variables as input:
+#'
+#'       * `x_sample`: Numeric sample values.
+#'
+#'       * `x_ref`: Numeric values forming the empirical reference distribution
+#'       (see `expected`). Note: in case `cdf` or `qf` are provided, `x_ref`
+#'       will be `NULL`.
+#'
+#'       * `reference_cdf`: Reference cumulative density function. Equal to
+#'       `cdf`, if provided, an inferred CDF from the quantile function `qf`,
+#'       if provided, or an empirical CDF based on the empirical reference
+#'       distribution (see `expected`).
+#'
+#'       * `reference_qf`: Reference quantile function. Equal to `qf` or
+#'       `expected`, if provided, a quantile function inferred from the
+#'       cumulative density function `cdf`, if provided, or a quantile function
+#'       based on the empirical reference distribution (see `expected`).
 #'
 #'   * `NULL`: computes a distribution under the null-hypothesis and compares
 #'  each category of the observations in a point-wise manner.
+#'
 #'@param test_statistic_args A named list of arguments that is provided to
 #'  `test_statistic`.
 #'@inheritParams difference_test
@@ -74,6 +112,8 @@ numerical_goodness_of_fit_test <- function(
     expected_args = NULL,
     cdf = NULL,
     cdf_args = NULL,
+    qf = NULL,
+    qf_args = NULL,
     alternative = "two_sided",
     significance_level = 0.95,
     test_statistic = "kolmogorov-smirnov",
@@ -93,6 +133,8 @@ numerical_goodness_of_fit_test <- function(
       expected_args = expected_args,
       cdf = cdf,
       cdf_args = cdf_args,
+      qf = qf,
+      qf_args = qf_args,
       significance_level = significance_level,
       test_statistic = test_statistic,
       test_statistic_args = test_statistic_args
@@ -105,6 +147,10 @@ numerical_goodness_of_fit_test <- function(
       data = list(...),
       expected = expected,
       expected_args = expected_args,
+      cdf = cdf,
+      cdf_args = cdf_args,
+      qf = qf,
+      qf_args = qf_args,
       alternative = alternative,
       significance_level = significance_level,
       test_statistic = test_statistic

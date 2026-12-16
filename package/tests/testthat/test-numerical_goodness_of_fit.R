@@ -51,6 +51,24 @@ testthat::test_that(
     testthat::expect_gte(results_1_qf$x_1$p_value, 0.4)
     testthat::expect_lte(results_1_qf$x_2$p_value, 0.1)
 
+    results_1_qf_2 <- emp.test::numerical_goodness_of_fit_test(
+      x_1,
+      x_2,
+      qf = stats::qnorm,
+      qf_args = list("mean" = 1.0, "sd" = 1.0),
+      test_statistic = "kolmogorov-smirnov"
+    )
+
+    testthat::expect_length(results_1_qf_2, 2L)
+    testthat::expect_setequal(names(results_1_qf_2), c("x_1", "x_2"))
+    testthat::expect_gt(results_1_qf_2$x_1$p_value, results_1_qf_2$x_2$p_value)
+    testthat::expect_gte(results_1_qf_2$x_1$p_value, 0.4)
+    testthat::expect_lte(results_1_qf_2$x_2$p_value, 0.1)
+
+    # Inference of quantile function from the cumulative density function or
+    # vice versa should lead to similar results.
+    testthat::expect_true(abs(results_1_qf$x_1$p_value - results_1_qf_2$x_1$p_value) < 0.01)
+    testthat::expect_true(abs(results_1_qf$x_2$p_value - results_1_qf_2$x_2$p_value) < 0.01)
 
     # With cumulative distribution function and NULL as expected --> infer
     # quantile function and set as expected.
@@ -64,8 +82,12 @@ testthat::test_that(
     testthat::expect_length(results_1_cdf, 2L)
     testthat::expect_setequal(names(results_1_cdf), c("x_1", "x_2"))
     testthat::expect_gt(results_1_cdf$x_1$p_value, results_1_cdf$x_2$p_value)
-    testthat::expect_gte(results_1_cdf$x_1$p_value, 0.4)
-    testthat::expect_lte(results_1_cdf$x_2$p_value, 0.1)
+    testthat::expect_lte(results_1_cdf$x_1$p_value, 0.47)
+    testthat::expect_gte(results_1_cdf$x_1$p_value, 0.43)
+    testthat::expect_true(abs(results_1_cdf$x_1$test_statistic_observed - 0.1172064) < 0.1)
+    testthat::expect_lte(results_1_cdf$x_2$p_value, 0.08)
+    testthat::expect_gte(results_1_cdf$x_2$p_value, 0.04)
+    testthat::expect_true(abs(results_1_cdf$x_2$test_statistic_observed - 0.1891115) < 0.1)
 
     # Inference of quantile function from the cumulative density function or
     # vice versa should lead to similar results.
@@ -150,6 +172,11 @@ testthat::test_that(
       cdf_args = list("mean" = 1.0, "sd" = 1.0),
       test_statistic = "mean_residual_error"
     )
+    testthat::expect_length(results_1_mre, 1L)
+    testthat::expect_equal(names(results_1_mre), "x_1")
+    testthat::expect_lte(results_1_mre$x_1$p_value, 0.31)
+    testthat::expect_gte(results_1_mre$x_1$p_value, 0.29)
+    testthat::expect_true(abs(results_1_mre$x_1$test_statistic_observed - 0.1900305) < 0.1)
 
     # Test using custom test-statistic.
 
