@@ -179,6 +179,25 @@ testthat::test_that(
     testthat::expect_true(abs(results_1_mre$x_1$test_statistic_observed - 0.1900305) < 0.1)
 
     # Test using custom test-statistic.
+    test_fun <- function(x_sample, reference_qf, ...) {
+      x <- sort(x_sample)
+      y <- reference_qf(emp.test:::.empirical_cdf_type_8_quantiles(x))
+
+      return(mean(abs(x - y)))
+    }
+
+    results_1_mre_2 <- emp.test:::numerical_goodness_of_fit_test(
+      x_1,
+      cdf = stats::pnorm,
+      cdf_args = list("mean" = 1.0, "sd" = 1.0),
+      test_statistic = test_fun
+    )
+    testthat::expect_length(results_1_mre_2, 1L)
+    testthat::expect_equal(names(results_1_mre_2), "x_1")
+    testthat::expect_lte(results_1_mre_2$x_1$p_value, 0.31)
+    testthat::expect_gte(results_1_mre_2$x_1$p_value, 0.29)
+    testthat::expect_true(abs(results_1_mre_2$x_1$test_statistic_observed - 0.1900305) < 0.1)
+    testthat::expect_true(abs(results_1_mre_2$x_1$test_statistic_observed - results_1_mre$x_1$test_statistic_observed) < 0.01)
 
 
     # Test using custom test-statistic and custom arguments.
