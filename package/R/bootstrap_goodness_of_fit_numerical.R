@@ -307,11 +307,18 @@ setMethod(
       .Object@summary_function_args <- test_statistic_args
 
       statistic <- tryCatch(
-        .compute_test_statistic(
-          object = .Object,
-          x_sample = .Object@input_data[[1L]],
-          x_ref = .Object@input_data[[1L]] + 0.5,
-          reference_cdf = .cdf_from_quantile(.Object@input_data[[1L]])  # This is dummy data for testing only.
+        do.call(
+          .compute_test_statistic,
+          args = c(
+            list(
+              object = .Object,
+              x_sample = .Object@input_data[[1L]],
+              x_ref = .Object@input_data[[1L]] + 0.5,
+              reference_cdf = .empirical_cdf(.Object@input_data[[1L]]),
+              reference_qf = .quantile_from_cdf(.empirical_cdf(.Object@input_data[[1L]]))
+            ),
+            test_statistic_args
+          )
         ),
         error = identity
       )
