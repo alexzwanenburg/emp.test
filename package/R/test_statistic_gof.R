@@ -186,8 +186,12 @@ test_statistic_anderson_darling <- function(
 
 
 test_statistic_mean_residual_error <- function(
-    observed,
-    expected
+    x_sample,
+    reference_qf,
+    ...
 ) {
-  return(mean(abs(observed - expected)))
+  x <- sort(x_sample)
+  y <- reference_qf(.empirical_cdf_type_8_quantiles(x))
+
+  return(mean(abs(x - y)))
 }

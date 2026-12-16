@@ -390,10 +390,11 @@ setMethod(
       cdf_fun <- function(q) cdf_temp(q)
     }
 
-
     .Object@cdf <- cdf_fun
     .Object@qf <- qf_fun
 
+    # Set percentiles
+    .Object <- .set_percentiles(object = .Object)
 
     # Set name
     if (is.character(test_statistic)) {
@@ -519,8 +520,8 @@ setMethod(
       sampled_data[[variable]] <- list(
         "x_sample" = x,
         "x_ref" = cdf_sample_points,
-        "reference_cdf" = ref_cdf,
-        "reference_qf" = ref_qf
+        "reference_cdf" = ref_cdf,  # F_n
+        "reference_qf" = ref_qf  # F-1_n
       )
 
       # Increment random value index counter.
@@ -553,7 +554,8 @@ setMethod(
           object = object,
           x_sample = x$x_sample,
           x_ref = x$x_ref,
-          reference_cdf = x$reference_cdf
+          reference_cdf = x$reference_cdf,
+          reference_qf = x$reference_qf
         )
       },
       object = object
@@ -573,7 +575,8 @@ setMethod(
     object,
     x_sample,
     x_ref,
-    reference_cdf
+    reference_cdf,
+    reference_qf
   ) {
     if (!is.function(object@summary_function)) {
       ..error_reached_unreachable_code("test_statistic should be a function")
@@ -585,7 +588,8 @@ setMethod(
         list(
           "x_sample" = x_sample,
           "x_ref" = x_ref,
-          "reference_cdf" = reference_cdf
+          "reference_cdf" = reference_cdf,
+          "reference_qf" = reference_qf
         ),
         object@summary_function_args
       )
@@ -631,23 +635,22 @@ setMethod(
     data <- list()
     index_start <- 1L
 
-    # Set reference CDF and values where the cdf should be sampled.
+    # Set reference CDF.
+    ref_cdf <- object@cdf
+    if (!is.function(ref_cdf)) {
+      ..error_reached_unreachable_code("object@cdf was expected to be a function")
+    }
+
+    # Set reference quantile function.
+    ref_qf <- object@qf
+    if (!is.function(ref_qf)) {
+      ..error_reached_unreachable_code("object@qf was expected to be a function")
+    }
+
+    # Set points where CDF is sampled.
     cdf_sample_points <- NULL
-
-    if (is.function(object@cdf)) {
-      # user-provided CDF
-      ref_cdf <- object@cdf
-
-    } else if (is.numeric(object@expected)) {
-      # empirical CDF
-      ref_cdf <- .empirical_cdf(object@expected)
+    if (is.numeric(object@expected)) {
       cdf_sample_points <- object@expected
-
-    } else {
-      rlang::abort(
-        "reference_cdf should be a function or NULL",
-        class = "emp_test_error"
-      )
     }
 
     # Iterate over variables.
@@ -664,6 +667,7 @@ setMethod(
         "x_sample" = x,
         "x_ref" = cdf_sample_points,
         "reference_cdf" = ref_cdf,  # F_n
+        "reference_qf" = ref_qf, # F-1_n
         "null" = object@summary_data[[group]]
       )
 
@@ -697,23 +701,24 @@ setMethod(
       # Collect data for point-estimates.
       data <- list()
 
-      # Set reference CDF and values where the cdf should be sampled.
-      cdf_sample_points <- NULL
-      if (is.function(object@cdf)) {
-        # user-provided CDF
-        ref_cdf <- object@cdf
-
-      } else if (is.numeric(object@expected)) {
-        # empirical CDF
-        ref_cdf <- .empirical_cdf(object@expected)
-        cdf_sample_points <- object@expected
-
-      } else {
-        rlang::abort(
-          "reference_cdf should be a function or NULL",
-          class = "emp_test_error"
-        )
+      # Set reference CDF.
+      ref_cdf <- object@cdf
+      if (!is.function(ref_cdf)) {
+        ..error_reached_unreachable_code("object@cdf was expected to be a function")
       }
+
+      # Set reference quantile function.
+      ref_qf <- object@qf
+      if (!is.function(ref_qf)) {
+        ..error_reached_unreachable_code("object@qf was expected to be a function")
+      }
+
+      # Set points where CDF is sampled.
+      cdf_sample_points <- NULL
+      if (is.numeric(object@expected)) {
+        cdf_sample_points <- object@expected
+      }
+
 
       for (group in names(object@input_data)) {
         n_samples <- length(object@input_data[[group]])
@@ -725,6 +730,7 @@ setMethod(
           "x_sample" = x,
           "x_ref" = cdf_sample_points,
           "reference_cdf" = ref_cdf,  # F_n
+          "reference_qf" = ref_qf,  # F-1_n
           "null" = object@summary_data[[group]]
         )
       }
@@ -737,9 +743,11 @@ setMethod(
         object = object,
         x_sample = data[[group]]$x_sample,
         x_ref = data[[group]]$x_ref,
-        reference_cdf = data[[group]]$reference_cdf
+        reference_cdf = data[[group]]$reference_cdf,
+        reference_qf = data[[group]]$reference_qf
       )
 
+      # Compute bootstrap test results.
       results <- ..test(
         object = object,
         x_0 = obs_statistic,
