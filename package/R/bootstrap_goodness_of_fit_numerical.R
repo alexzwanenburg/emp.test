@@ -219,6 +219,41 @@ setMethod(
       expected_args = expected_args
     )
 
+    # If expected is NULL, but qf and / or cdf are present: remove any joint
+    # sample distribution from .Object@expected.
+    if (is.null(expected) && (is.function(qf) || is.function(cdf))) {
+      .Object@expected <- NULL
+    }
+
+    # Not allowed: numeric expected with either quantile function or cumulative
+    # density function.
+    if (is.numeric(.Object@expected)) {
+      if (is.function(cdf)) {
+        # CDF cannot be used with numeric expected, as expected should be
+        # generated from the same.
+        rlang::abort(
+          message = "Cumulative density function cdf cannot be combined with numeric expected.",
+          class = c("emp_test_error", "input_argument_error")
+        )
+      }
+      if (is.function(qf)) {
+        # Quantile function cannot be used with numeric expected, as expected should be
+        # generated from the same.
+        rlang::abort(
+          message = "Quantile function qf cannot be combined with numeric expected.",
+          class = c("emp_test_error", "input_argument_error")
+        )
+      }
+    }
+
+    # Potential difficulties: qf and cdf are both provided.
+    if (is.function(cdf) && is.function(qf)) {
+      rlang::warn(
+        message = "Please ensure that quantile function qf and cumulative density function cdf correspond to the same distribution.",
+        class = "emp_test_warning"
+      )
+    }
+
     # Check test_statistic
     if (is.function(test_statistic)) {
       .Object@summary_function <- test_statistic
@@ -316,13 +351,8 @@ setMethod(
       qf_fun <- function(p) {
         do.call(qf, c(list("p" = p), qf_args))
       }
-    } else if (is.function(expected)) {
-      force(expected)
-      force(expected_args)
-
-      qf_fun <- function(p) {
-        do.call(expected, c(list("p" = p), expected_args))
-      }
+    } else if (is.function(.Object@expected)) {
+      qf_fun <- .Object@expected
     }
 
     # Set cumulative density function.
@@ -334,6 +364,10 @@ setMethod(
       cdf_fun <- function(q) {
         do.call(cdf, c(list("q" = q), cdf_args))
       }
+    } else if (is.numeric(.Object@expected)) {
+      # When CDF is not provided.
+      cdf_temp <- .empirical_cdf(.Object@expected)
+      cdf_fun <- function(q) cdf_temp(q)
     }
 
     # CDF from QF.
@@ -356,34 +390,7 @@ setMethod(
       cdf_fun <- function(q) cdf_temp(q)
     }
 
-    # Not allowed: numeric expected with either quantile function or cumulative
-    # density function.
-    if (is.numeric(expected)) {
-      if (is.function(cdf)) {
-        # CDF cannot be used with numeric expected, as expected should be
-        # generated from the same.
-        rlang::abort(
-          message = "Cumulative density function cdf cannot be combined with numeric expected.",
-          class = c("emp_test_error", "input_argument_error")
-        )
-      }
-      if (is.function(qf)) {
-        # Quantile function cannot be used with numeric expected, as expected should be
-        # generated from the same.
-        rlang::abort(
-          message = "Quantile function qf cannot be combined with numeric expected.",
-          class = c("emp_test_error", "input_argument_error")
-        )
-      }
-    }
 
-    # Potential difficulties: qf and cdf are both provided.
-    if (is.function(cdf) && is.function(qf)) {
-      rlang::warn(
-        message = "Please ensure that quantile function qf and cumulative density function cdf correspond to the same distribution.",
-        class = "emp_test_warning"
-      )
-    }
     .Object@cdf <- cdf_fun
     .Object@qf <- qf_fun
 
@@ -469,41 +476,34 @@ setMethod(
       ..error_reached_unreachable_code("random_values cannot be NULL as expected is always randomised.")
     }
 
-    # Set reference CDF and values where the cdf should be sampled.
+    # Set reference CDF.
+    ref_cdf <- object@cdf
+    if (!is.function(ref_cdf)) {
+      ..error_reached_unreachable_code("object@cdf was expected to be a function")
+    }
+
+    # Set reference quantile function.
+    ref_qf <- object@qf
+    if (!is.function(ref_qf)) {
+      ..error_reached_unreachable_code("object@qf was expected to be a function")
+    }
+
+    # Set points where CDF is sampled.
     cdf_sample_points <- NULL
-    if (is.function(object@cdf)) {
-      # user-provided CDF
-      ref_cdf <- object@cdf
-
-    } else if (is.numeric(object@expected)) {
-      # empirical CDF
-      ref_cdf <- .empirical_cdf(object@expected)
+    if (is.numeric(object@expected)) {
       cdf_sample_points <- object@expected
-
-    } else {
-      rlang::abort(
-        "reference_cdf should be a function or NULL",
-        class = "emp_test_error"
-      )
     }
 
     # Depending on the contents of expected, we need to sample observed from the
-    # expected (empirical distributions) or a quantile function. This then
-    # needs to be converted in empirical probabilities to form observed.
-    if (is.function(object@qf)) {
-      # Random sample from quantile function.
-      sampled_values <- object@qf(random_values)
-
-    } else if (is.numeric(object@expected)) {
+    # expected (empirical distributions) or a quantile function.
+    if (is.numeric(object@expected)) {
       # Random sample from expected, because we are trying to populate the test
       # statistic distribution under the null hypothesis.
       sampled_values <- object@expected[as.integer(ceiling(random_values * length(object@expected)))]
 
     } else {
-      rlang::abort(
-        "New values should be sampled from either expected or a quantile function.",
-        class = "emp_test_error"
-      )
+      # Random sample from quantile function.
+      sampled_values <- object@qf(random_values)
     }
 
     sampled_data <- list()
