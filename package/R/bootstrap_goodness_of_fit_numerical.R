@@ -220,6 +220,7 @@ setClass(
   ),
   prototype = list(
     cdf = NULL,
+    qf = NULL,
     alternative = "less"
   )
 )

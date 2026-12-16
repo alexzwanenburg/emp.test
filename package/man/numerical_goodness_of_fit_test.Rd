@@ -10,6 +10,8 @@ numerical_goodness_of_fit_test(
   expected_args = NULL,
   cdf = NULL,
   cdf_args = NULL,
+  qf = NULL,
+  qf_args = NULL,
   alternative = "two_sided",
   significance_level = 0.95,
   test_statistic = "kolmogorov-smirnov",
@@ -42,13 +44,34 @@ be ignored.
 \item{expected_args}{A named list of additional arguments supplied to
 \code{expected}, if \code{expected} is a custom function.}
 
-\item{cdf}{The cumulative distribution function (used to compute test
-statistics). If \code{expected} is \code{NULL} or a quantile function, the cumulative
-density function is used to compute values for test statistics (if
-required). The value argument is expected to be named \code{q}, such as in
-\code{stats::pnorm}.}
+\item{cdf}{The cumulative distribution function of the null distribution. The
+value argument is expected to be named \code{q}, like in \code{stats::pnorm}. If
+\code{expected} is \code{NULL}, the cumulative density function is used to compute
+values for test statistics (if required). If no quantile function is
+provided (\code{expected} or \code{qf}), a quantile function is computed from the
+cumulative density function and used to compute values for test statistics
+(if required).
+
+\code{emp.test} does not check if the cumulative density function and a
+separately provided quantile function correspond to the same null
+distribution.}
 
 \item{cdf_args}{A named list of arguments that is provided to \code{cdf}.}
+
+\item{qf}{The quantile function of the null distribution. The value argument
+is expected to be named \code{p}, like in \code{stats::qnorm}. The quantile function
+is used for sampling under the null distribution, and for specific test
+statistics.
+
+If \code{expected} is \code{NULL}, the quantile function is used to compute values for
+test statistics (if required). If no cumulated density function is provided
+(\code{cdf}), a cumulated density function is computed from the quantile function
+and used to compute values for test statistics (if required).
+
+\code{emp.test} does not check if the quantile function and a separately provided
+cumulative distribution function correspond to the same null distribution.}
+
+\item{qf_args}{A named list of arguments that is provided to \code{qf}.}
 
 \item{alternative}{The alternative hypothesis. One of \code{"two_sided"} (default),
 \code{"greater"} and \code{"less"}. This parameter is only used if the test is
@@ -64,12 +87,27 @@ between 0.0 and 1.0.}
 \itemize{
 \item \code{"cramer-von-mises"}: computes the Cramér-Von Mises test statistic.
 \item \code{"anderson-darling"}: computes the Anderson-Darling test statistic.
-\item \code{"kolmogorov-smirnov"} (default): Computes the Kolmogorov-Smirnov test
+\item \code{"kolmogorov-smirnov"} (default): computes the Kolmogorov-Smirnov test
 statistic.
-\item \code{"kuiper"}: Computes Kuiper's test statistic.
+\item \code{"kuiper"}: computes Kuiper's test statistic.
+\item \code{"mean-residual-error"}: computes the mean residual error as a
+test statistic.
 \item A custom function that returns a single positive numeric value. The
-initial \strong{two arguments} are expected to be observed numeric values and
-expected numeric values, respectively.
+custom function receives four variables as input:
+\itemize{
+\item \code{x_sample}: Numeric sample values.
+\item \code{x_ref}: Numeric values forming the empirical reference distribution
+(see \code{expected}). Note: in case \code{cdf} or \code{qf} are provided, \code{x_ref}
+will be \code{NULL}.
+\item \code{reference_cdf}: Reference cumulative density function. Equal to
+\code{cdf}, if provided, an inferred CDF from the quantile function \code{qf},
+if provided, or an empirical CDF based on the empirical reference
+distribution (see \code{expected}).
+\item \code{reference_qf}: Reference quantile function. Equal to \code{qf} or
+\code{expected}, if provided, a quantile function inferred from the
+cumulative density function \code{cdf}, if provided, or a quantile function
+based on the empirical reference distribution (see \code{expected}).
+}
 \item \code{NULL}: computes a distribution under the null-hypothesis and compares
 each category of the observations in a point-wise manner.
 }}
