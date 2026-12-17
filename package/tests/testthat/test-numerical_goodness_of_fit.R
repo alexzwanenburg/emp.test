@@ -222,3 +222,32 @@ testthat::test_that(
     testthat::expect_true(abs(results_1_mre_3$x_1$test_statistic_observed - results_1_mre$x_1$test_statistic_observed) < 0.01)
   }
 )
+
+
+
+testthat::test_that(
+  "Numerical goodness of fit test functions correctly",
+  {
+    x_1 <- emp.test:::.rnorm(50L, mean = 1.0, sd = 1.0, seed = 19L)
+    x_2 <- emp.test:::.rnorm(45L, mean = 0.8, sd = 1.2, seed = 20L)
+
+    # Test with two different samples against the joint empirical distribution.
+    results_1 <- emp.test::pointwise_numerical_goodness_of_fit_test(
+      x_1,
+      x_2
+    )
+
+    testthat::expect_length(results_1, 2L)
+    testthat::expect_setequal(names(results_1), c("x_1", "x_2"))
+    testthat::expect_length(results_1$x_1$pointwise_tests, length(x_1))
+    testthat::expect_length(results_1$x_2$pointwise_tests, length(x_2))
+    testthat::expect_true(abs(results_1$x_1$p_value - 0.2231022) < 0.01)
+    testthat::expect_true(abs(results_1$x_2$p_value - 0.2596393) < 0.01)
+
+    # Test with provided cumulative distribution function.
+
+    # Test with provided quantile function.
+
+    # Test with provided quantile function as expected.
+  }
+)

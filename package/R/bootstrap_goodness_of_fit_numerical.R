@@ -155,7 +155,7 @@ numerical_goodness_of_fit_test <- function(
       qf_args = qf_args,
       alternative = alternative,
       significance_level = significance_level,
-      test_statistic = test_statistic
+      test_statistic = NULL
     )
   }
 
@@ -852,5 +852,301 @@ setMethod(
     )
 
     return(results)
+  }
+)
+
+
+
+# empiricalNumericalGOFPointTest object ----------------------------------------
+setClass(
+  "empiricalNumericalGOFPointTest",
+  contains = "empiricalNumericalGOFTest",
+  prototype = list(
+    alternative = "two_sided"
+  )
+)
+
+
+
+## initialize ------------------------------------------------------------------
+setMethod(
+  "initialize",
+  signature(.Object = "empiricalNumericalGOFPointTest"),
+  function(
+    .Object,
+    alternative = "two_sided",
+    ...
+  ) {
+    # Pass to empiricalNumericalGOFTest for global attributes.
+    .Object <- callNextMethod()
+
+    # Sort input data.
+    .Object@input_data <- lapply(.Object@input_data, sort)
+
+    if (rlang::is_missing(alternative)) ..error_missing_variable("alternative")
+
+    # Set the alternative hypothesis.
+    .check_parameter_value_is_valid(
+      x = alternative,
+      var_name = "alternative",
+      values = c("two_sided", "two.sided", "greater", "less")
+    )
+    if (alternative == "two.sided") alternative <- "two_sided"
+    .Object@alternative <- alternative
+
+    # Update percentiles.
+    .Object <- .set_percentiles(object = .Object)
+
+    return(.Object)
+  }
+)
+
+
+
+## .sample_data ----------------------------------------------------------------
+setMethod(
+  ".sample_data",
+  signature(object = "empiricalNumericalGOFPointTest"),
+  function(object, random_values, ...) {
+    # Produce samples. For numerical goodness-of-fit tests, this is a vector of
+    # the probabilities of observed data with
+    data <- object@input_data
+    if (is.null(random_values)) {
+      ..error_reached_unreachable_code("random_values cannot be NULL as expected is always randomised.")
+    }
+
+    # Depending on the contents of expected, we need to sample observed from the
+    # expected (empirical distributions) or a quantile function.
+    if (is.numeric(object@expected)) {
+      # Random sample from expected, because we are trying to populate the value
+      # distribution under the null hypothesis.
+      sampled_values <- object@expected[as.integer(ceiling(random_values * length(object@expected)))]
+
+    } else {
+      # Random sample from quantile function.
+      sampled_values <- object@qf(random_values)
+    }
+
+    sampled_data <- list()
+    index_start <- 1L
+    for (variable in names(data)) {
+      n_samples <- length(data[[variable]])
+      index_end <- index_start + n_samples  - 1L
+
+      # Sampled values for the current variable.
+      sampled_data[[variable]] <- sort(sampled_values[index_start:index_end])
+
+      # Increment random value index counter.
+      index_start <- index_end + 1L
+    }
+
+    return(sampled_data)
+  }
+)
+
+
+## ..compute_summary_statistic -------------------------------------------------
+setMethod(
+  "..compute_summary_statistic",
+  signature(object = "empiricalNumericalGOFPointTest"),
+  function(
+    object,
+    ...
+  ) {
+    # Produce samples under the null-hypothesis.
+    samples <- .sample_data(object, ...)
+
+    return(samples)
+  }
+)
+
+
+
+## .require_compute_summary_data -----------------------------------------------
+setMethod(
+  ".require_compute_summary_data",
+  signature(object = "empiricalNumericalGOFPointTest"),
+  function(
+    object,
+    ...
+  ) {
+    # Even though summary_function is NULL, we need to sample the data under
+    # the null hypothesis.
+    return(TRUE)
+  }
+)
+
+
+
+## .set_summary_data -----------------------------------------------------------
+setMethod(
+  ".set_summary_data",
+  signature(object = "empiricalNumericalGOFPointTest"),
+  function(
+    object,
+    x,
+    ...
+  ) {
+    # Combine summary statistic values into lists for each variable.
+    variables <- names(object@input_data)
+
+    # Remove division by chunk and bootstrap by unlisting twice.
+    x <- unlist(unlist(x, recursive = FALSE), recursive = FALSE)
+
+    # Convert vectors with counts for each category to a matrix for each
+    # variable.
+    results <- list()
+    for (variable in variables) {
+      n <- length(object@input_data[[variable]])
+      y <- matrix(
+        unlist(x[names(x) == variable]),
+        ncol = n,
+        byrow = TRUE
+      )
+
+      # Pre-sort matrix columns
+      y <- apply(X = y, MARGIN = 2, FUN = sort)
+      results[[variable]] <- y
+    }
+
+    # Store results.
+    object@summary_data <- results
+
+    return(object)
+  }
+)
+
+
+
+## ..bootstrap_test ------------------------------------------------------------
+setMethod(
+  "..bootstrap_test",
+  signature(object = "empiricalNumericalGOFPointTest"),
+  function(
+    object,
+    random_values,
+    ...
+  ) {
+    data <- list()
+    index_start <- 1L
+
+    # Iterate over variables.
+    for (group in names(object@input_data)) {
+      input_data <- object@input_data[[group]]
+      n_samples <- length(input_data)
+      index_end <- index_start + n_samples  - 1L
+
+      # Set data.
+      data[[group]] <- list(
+        "observed" = sort(input_data[as.integer(ceiling(random_values[index_start:index_end] * n_samples))]),
+        "null" = object@summary_data[[group]]
+      )
+
+      # Increment random value index counter.
+      index_start <- index_end + 1L
+    }
+
+    return(.test(
+      object = object,
+      data = data,
+      hypothesis_test_only = TRUE
+    ))
+  }
+)
+
+
+
+## .test -----------------------------------------------------------------------
+setMethod(
+  ".test",
+  signature(object = "empiricalNumericalGOFPointTest"),
+  function(
+    object,
+    data = NULL,
+    hypothesis_test_only = FALSE,
+    ...
+  ) {
+    test_output <- list()
+
+    if (is.null(data)) {
+      # Collect data for point-estimates.
+      data <- list()
+      for (group in names(object@input_data)) {
+        data[[group]] <- list(
+          "observed" = object@input_data[[group]],
+          "null" = object@summary_data[[group]]
+        )
+      }
+    }
+
+    # Iterate over variables.
+    for (group in names(data)) {
+      results <- ..test(
+        object = object,
+        x_0 = data[[group]]$observed,
+        x_1 = data[[group]]$null,
+        hypothesis_test_only = hypothesis_test_only,
+        cache_name = group
+      )
+      test_output[[group]] <- results
+    }
+
+    return(test_output)
+  }
+)
+
+
+
+## ..test ----------------------------------------------------------------------
+setMethod(
+  "..test",
+  signature(object = "empiricalNumericalGOFPointTest"),
+  function(
+    object,
+    x_0,
+    x_1,
+    hypothesis_test_only = FALSE,
+    cache_name = NULL,
+    ...
+  ) {
+    if (is.null(cache_name)) ..error_reached_unreachable_code("cache_name cannot be missing")
+
+    results_list <- list()
+    # Suppress hypothesis_test_only because we need the p-values for
+    # rejecting the null hypothesis while controlling the family-wise errors.
+    for (ii in seq_along(x_0)) {
+      results_list[[ii]] <- ..test_difference(
+        object = object,
+        x = x_1[, ii],
+        location = x_0[ii],
+        hypothesis_test_only = FALSE,
+        cache_name = paste0(cache_name, "--", ii)
+      )
+
+      # Remove effect.
+      results_list[[ii]]$effect <- NULL
+    }
+
+    # Combine p-values for individual categories while controlling the family-
+    # wise error rate. This prevents anti-conservative behaviour through naive
+    # selection of the minimum p-value.
+    p_value <- unname(harmonicmeanp::p.hmp(
+      p = sapply(results_list, function(x) (x$p_value)),
+      L = length(results_list),
+      multilevel = FALSE
+    ))
+    reject_null <- unname(p_value <= 1.0 - object@significance_level)
+
+    if (hypothesis_test_only) {
+      return(list("reject_null" = reject_null))
+    }
+
+    return(list(
+      "expected" = if(is.numeric(object@expected)) object@expected else NULL,
+      "observed" = x_0,
+      "pointwise_tests" = results_list,
+      "p_value" = p_value,
+      "reject_null" = reject_null
+    ))
   }
 )
