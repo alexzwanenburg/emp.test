@@ -93,7 +93,9 @@ statistic.
 \item \code{"mean-residual-error"}: computes the mean residual error as a
 test statistic.
 \item A custom function that returns a single positive numeric value. The
-custom function receives four variables as input:
+custom function receives four variables as input. Use \code{...} in the function
+declaration to handle any variables that are not used by the custom
+function.
 \itemize{
 \item \code{x_sample}: Numeric sample values.
 \item \code{x_ref}: Numeric values forming the empirical reference distribution

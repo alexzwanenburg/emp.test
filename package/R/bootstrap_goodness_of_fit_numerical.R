@@ -73,7 +73,9 @@ NULL
 #'  test statistic.
 #'
 #'   * A custom function that returns a single positive numeric value. The
-#'  custom function receives four variables as input:
+#'  custom function receives four variables as input. Use `...` in the function
+#'  declaration to handle any variables that are not used by the custom
+#'  function.
 #'
 #'       * `x_sample`: Numeric sample values.
 #'
@@ -306,19 +308,14 @@ setMethod(
       .Object@summary_function <- test_statistic
       .Object@summary_function_args <- test_statistic_args
 
+      # test_statistic_args hike along with .Object.
       statistic <- tryCatch(
-        do.call(
-          .compute_test_statistic,
-          args = c(
-            list(
-              object = .Object,
-              x_sample = .Object@input_data[[1L]],
-              x_ref = .Object@input_data[[1L]] + 0.5,
-              reference_cdf = .empirical_cdf(.Object@input_data[[1L]]),
-              reference_qf = .quantile_from_cdf(.empirical_cdf(.Object@input_data[[1L]]))
-            ),
-            test_statistic_args
-          )
+        .compute_test_statistic(
+          object = .Object,
+          x_sample = .Object@input_data[[1L]],
+          x_ref = .Object@input_data[[1L]] + 0.5,
+          reference_cdf = .empirical_cdf(.Object@input_data[[1L]]),
+          reference_qf = .quantile_from_cdf(.empirical_cdf(.Object@input_data[[1L]]))
         ),
         error = identity
       )
