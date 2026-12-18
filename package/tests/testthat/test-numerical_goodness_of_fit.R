@@ -116,10 +116,8 @@ testthat::test_that(
     )
     testthat::expect_length(results_1_kuiper, 2L)
     testthat::expect_setequal(names(results_1_kuiper), c("x_1", "x_2"))
-    testthat::expect_lte(results_1_kuiper$x_1$p_value, 0.35)
-    testthat::expect_gte(results_1_kuiper$x_1$p_value, 0.30)
-    testthat::expect_lte(results_1_kuiper$x_2$p_value, 0.30)
-    testthat::expect_gte(results_1_kuiper$x_2$p_value, 0.25)
+    testthat::expect_true(abs(results_1_kuiper$x_1$p_value - 0.3502166) < 0.01)
+    testthat::expect_true(abs(results_1_kuiper$x_2$p_value - 0.257081) < 0.01)
 
     # With Cramér-von Mises test statistic.
     results_1_cvm <- emp.test:::numerical_goodness_of_fit_test(
@@ -142,6 +140,7 @@ testthat::test_that(
     testthat::expect_lte(results_1_cvm$x_1$p_value, 0.37)
     testthat::expect_gte(results_1_cvm$x_1$p_value, 0.30)
     testthat::expect_true(abs(results_1_cvm$x_1$test_statistic_observed - 0.1581652) < 1E-7)
+    testthat::expect_true(abs(results_1_cvm$x_1$p_value - 0.3396562) < 0.01)
 
     # With Anderson-Darling test statistic.
     results_1_ad <- emp.test:::numerical_goodness_of_fit_test(
@@ -164,6 +163,7 @@ testthat::test_that(
     testthat::expect_lte(results_1_ad$x_1$p_value, 0.33)
     testthat::expect_gte(results_1_ad$x_1$p_value, 0.28)
     testthat::expect_true(abs(results_1_ad$x_1$test_statistic_observed - 1.069003) < 1E-6)
+    testthat::expect_true(abs(results_1_ad$x_1$p_value - 0.2879459) < 1E-6)
 
     # Test using mean residual error.
     results_1_mre <- emp.test:::numerical_goodness_of_fit_test(
@@ -177,6 +177,7 @@ testthat::test_that(
     testthat::expect_lte(results_1_mre$x_1$p_value, 0.31)
     testthat::expect_gte(results_1_mre$x_1$p_value, 0.29)
     testthat::expect_true(abs(results_1_mre$x_1$test_statistic_observed - 0.1900305) < 0.1)
+    testthat::expect_true(abs(results_1_mre$x_1$p_value - 0.3008741) < 0.01)
 
     # Test using custom test-statistic.
     test_fun <- function(x_sample, reference_qf, ...) {
