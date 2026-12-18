@@ -339,14 +339,11 @@ setMethod(
     return(list("reject_null" = reject_null))
   }
 
-  # Compute effect..
-  effect <- stats::median(x, type = 8L)
+  # Compute effect.
+  effect <- .median(x)
 
-  # Compute percentiles on x. Note that this corresponds to type = 8.
-  p <- (seq_along(x) - 1.0 / 3.0) / (length(x) + 1.0 /3.0)
-  p_value <- suppressWarnings(
-    stats::approx(x = x, y = p, xout = location, rule = 2L)$y
-  )
+  # Compute p-value through linear approximation
+  p_value <- .lin_approx_p(x = x, xout = location)
 
   # Test null hypothesis and compute 0-value.
   if (object@alternative == "two_sided") {

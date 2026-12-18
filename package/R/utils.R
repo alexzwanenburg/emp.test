@@ -83,3 +83,64 @@ match_function_name <- function(fun) {
 
   return(function_name)
 }
+
+
+.p_point <- function(ii, n) {
+  return((ii - 1.0 / 3.0) / (n + 1.0 /3.0))
+}
+
+
+
+.median <- function(x) {
+  n <- length(x)
+  half <- (n + 1L)%/%2L
+  if (n%%2L == 1L) {
+    return(x[half])
+
+  } else {
+    return(mean(x[half + 0L:1L]))
+  }
+}
+
+
+
+.lin_approx_p <- function(
+    x,
+    xout
+) {
+  n <- length(x)
+
+  # Check ties first.
+  x_index <- x == xout
+  n_ties <- sum(x_index)
+  if (n_ties == 1L) {
+    return(.p_point(which(x_index), n))
+
+  } else if (n_ties > 1L) {
+    return(mean(.p_point(which(x_index), n)))
+  }
+
+  x_index <- x >= xout
+  if (all(!x_index)) {
+    # x_out is larger than the largest value in x.
+    return(.p_point(n, n))
+
+  } else if (all(x_index)) {
+    # x_out is smaller than all values in x.
+    return(.p_point(1L, n))
+  }
+
+  # Find the x_index corresponding to the first value in x that is greater or
+  # equal to xout.
+  ii_1 <- head(which(x_index), n = 1L)
+  if (ii_1 == 1L) return(.p_point(1L, n))
+
+  ii_0 <- ii_1 - 1L
+  y_0 <- .p_point(ii_0, n)
+  y_1 <- .p_point(ii_1, n)
+  x_0 <- x[ii_0]
+  x_1 <- x[ii_1]
+
+  return(y_0 + (y_1 - y_0) * (xout - x_0) / (x_1 - x_0))
+}
+
