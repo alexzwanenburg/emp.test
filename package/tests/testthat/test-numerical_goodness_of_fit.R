@@ -246,9 +246,41 @@ testthat::test_that(
     testthat::expect_true(abs(results_1$x_2$p_value - 0.2596393) < 0.01)
 
     # Test with provided cumulative distribution function.
+    results_1_cdf <- emp.test::pointwise_numerical_goodness_of_fit_test(
+      x_1,
+      cdf = stats::pnorm,
+      cdf_args = list("mean" = 1.0, "sd" = 1.0)
+    )
 
-    # Test with provided quantile function.
+    testthat::expect_length(results_1, 2L)
+    testthat::expect_equal(names(results_1_cdf), "x_1")
+    testthat::expect_length(results_1$x_1$pointwise_tests, length(x_1))
+    testthat::expect_true(abs(results_1$x_1$p_value - 0.7604394) < 0.01)
+
 
     # Test with provided quantile function as expected.
+    results_1_qf <- emp.test::pointwise_numerical_goodness_of_fit_test(
+      x_1,
+      expected = stats::qnorm,
+      expected_args = list("mean" = 1.0, "sd" = 1.0)
+    )
+
+    testthat::expect_length(results_1_qf, 1L)
+    testthat::expect_equal(names(results_1_qf), "x_1")
+    testthat::expect_length(results_1_qf$x_1$pointwise_tests, length(x_1))
+    testthat::expect_true(abs(results_1_qf$x_1$p_value - 0.7604394) < 0.01)
+
+
+    # Test with provided quantile function.
+    results_1_qf_2 <- emp.test::pointwise_numerical_goodness_of_fit_test(
+      x_1,
+      qf = stats::qnorm,
+      qf_args = list("mean" = 1.0, "sd" = 1.0)
+    )
+
+    testthat::expect_length(results_1_qf_2, 1L)
+    testthat::expect_equal(names(results_1_qf_2), "x_1")
+    testthat::expect_length(results_1_qf_2$x_1$pointwise_tests, length(x_1))
+    testthat::expect_true(abs(results_1_qf_2$x_1$p_value - 0.7604394) < 0.01)
   }
 )
