@@ -254,8 +254,8 @@ testthat::test_that(
 
     testthat::expect_length(results_1, 2L)
     testthat::expect_equal(names(results_1_cdf), "x_1")
-    testthat::expect_length(results_1$x_1$pointwise_tests, length(x_1))
-    testthat::expect_true(abs(results_1$x_1$p_value - 0.7604394) < 0.01)
+    testthat::expect_length(results_1_cdf$x_1$pointwise_tests, length(x_1))
+    testthat::expect_true(abs(results_1_cdf$x_1$p_value - 0.7604394) < 0.01)
 
 
     # Test with provided quantile function as expected.
