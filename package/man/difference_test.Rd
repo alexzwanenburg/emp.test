@@ -10,7 +10,10 @@ difference_test(
   significance_level = 0.95,
   paired = FALSE,
   summary_function = mean,
-  summary_function_args = NULL
+  summary_function_args = NULL,
+  n_bootstraps = 2000L,
+  bootstrap_method = "antithetic",
+  posthoc_power = FALSE
 )
 }
 \arguments{
@@ -44,6 +47,28 @@ instead of from summary descriptors.}
 
 \item{summary_function_args}{A named list of arguments that is provided to
 \code{summary_function}.}
+
+\item{n_bootstraps}{The number of bootstraps drawn. Default: 2000. Increase
+this number in case of high significance levels (such as 0.999) to get
+better coverage of the tails of the sampled distribution(s).}
+
+\item{bootstrap_method}{The method used for generating bootstraps. Baseline
+random values are quantiles $u$ sampled from \eqn{U[0,1]}, with $U$ the
+continuous uniform distribution. These are then converted to whatever is
+required, such sample indexes. The following options are available:
+\itemize{
+\item \code{ordinary}: Bootstraps are created completely at random from baseline
+random values.
+\item \code{antithetic} (default): Half of the bootstrap samples are drawn at random
+using uniform quantiles $u$, and the remaining half are paired using the
+antithetic quantiles $1 - u$ on the sorted data (pairing the $k$-th
+smallest value with the $k$-th largest) to induce negative correlation and
+reduce variance.
+}}
+
+\item{posthoc_power}{Flag for computation of posthoc statistical power
+(i.e., the probability that the Null hypothesis would be rejected for the
+observed effect). Default: \code{FALSE}}
 }
 \value{
 htest object

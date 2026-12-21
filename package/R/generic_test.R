@@ -12,6 +12,7 @@
 #' @slot significance_level description
 #' @slot n_draw_input_samples description
 #' @slot n_bootstraps description
+#' @slot bootstrap_method description
 #' @slot htest description
 #'
 #' @export
@@ -37,6 +38,8 @@ setClass(
     n_draw_summary_samples = "integer",
     # Number of bootstraps,
     n_bootstraps = "integer",
+    # Bootstrap method.
+    bootstrap_method = "character",
     # Statistical test information, similar to standard output such as from t.test.
     htest = "ANY"
   ),
@@ -49,7 +52,8 @@ setClass(
     significance_level = 0.95,
     n_draw_input_samples = NA_integer_,
     n_draw_summary_samples = NA_integer_,
-    n_bootstraps = 0L,
+    n_bootstraps = 2000L,
+    bootstrap_method = "antithetic",
     htest = NULL
   )
 )
@@ -61,6 +65,8 @@ setMethod(
   function(
     .Object,
     significance_level,
+    bootstrap_method = "antithetic",
+    n_bootstraps = 2000L,
     ...
   ) {
     if (rlang::is_missing(significance_level)) ..error_missing_variable("significance_level")

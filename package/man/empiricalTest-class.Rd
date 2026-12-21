@@ -26,6 +26,8 @@ Add description here.
 
 \item{\code{n_bootstraps}}{description}
 
+\item{\code{bootstrap_method}}{description}
+
 \item{\code{htest}}{description}
 }}
 

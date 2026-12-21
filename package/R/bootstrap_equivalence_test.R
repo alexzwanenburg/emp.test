@@ -76,7 +76,10 @@ equivalence_test <- function(
     significance_level = 0.95,
     paired = FALSE,
     summary_function = mean,
-    summary_function_args = NULL
+    summary_function_args = NULL,
+    n_bootstraps = 2000L,
+    bootstrap_method = "antithetic",
+    posthoc_power = FALSE
 ) {
   if (paired) {
     # Create test object for paired difference tests.
@@ -88,7 +91,9 @@ equivalence_test <- function(
       alternative = alternative,
       significance_level = significance_level,
       summary_function = summary_function,
-      summary_function_args = summary_function_args
+      summary_function_args = summary_function_args,
+      n_bootstraps = n_bootstraps,
+      bootstrap_method = bootstrap_method
     )
 
   } else {
@@ -101,15 +106,17 @@ equivalence_test <- function(
       alternative = alternative,
       significance_level = significance_level,
       summary_function = summary_function,
-      summary_function_args = summary_function_args
+      summary_function_args = summary_function_args,
+      n_bootstraps = n_bootstraps,
+      bootstrap_method = bootstrap_method
     )
   }
 
-  # Set the number of bootstraps.
-  object@n_bootstraps <- 1000L
-
   # Perform the test.
-  results <- run_test(object)
+  results <- run_test(
+    object,
+    compute_power = posthoc_power
+  )
 
   # Return test information.
   return(results@htest)

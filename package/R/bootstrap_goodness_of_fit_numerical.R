@@ -119,7 +119,10 @@ numerical_goodness_of_fit_test <- function(
     alternative = "two_sided",
     significance_level = 0.95,
     test_statistic = "kolmogorov-smirnov",
-    test_statistic_args = NULL
+    test_statistic_args = NULL,
+    n_bootstraps = 2000L,
+    bootstrap_method = "antithetic",
+    posthoc_power = FALSE
 ) {
   # Summary data is used unchanged for determining confidence intervals, and
   # thus can be cached.
@@ -139,7 +142,9 @@ numerical_goodness_of_fit_test <- function(
       qf_args = qf_args,
       significance_level = significance_level,
       test_statistic = test_statistic,
-      test_statistic_args = test_statistic_args
+      test_statistic_args = test_statistic_args,
+      n_bootstraps = n_bootstraps,
+      bootstrap_method = bootstrap_method
     )
 
   } else {
@@ -155,15 +160,17 @@ numerical_goodness_of_fit_test <- function(
       qf_args = qf_args,
       alternative = alternative,
       significance_level = significance_level,
-      test_statistic = NULL
+      test_statistic = NULL,
+      n_bootstraps = n_bootstraps,
+      bootstrap_method = bootstrap_method
     )
   }
 
-  # Set the number of bootstraps.
-  object@n_bootstraps <- 1000L
-
   # Perform the test.
-  results <- run_test(object)
+  results <- run_test(
+    object,
+    compute_power = posthoc_power
+  )
 
   # Return test information.
   return(results@htest)
@@ -192,7 +199,10 @@ pointwise_numerical_goodness_of_fit_test <- function(
     expected = NULL,
     expected_args = NULL,
     alternative = "two_sided",
-    significance_level = 0.95
+    significance_level = 0.95,
+    n_bootstraps = 2000L,
+    bootstrap_method = "antithetic",
+    posthoc_power = FALSE
 ) {
   # Thin wrapper around numerical_goodness_of_fit_test
   return(
@@ -203,7 +213,10 @@ pointwise_numerical_goodness_of_fit_test <- function(
       alternative = alternative,
       significance_level = significance_level,
       test_statistic = NULL,
-      test_statistic_args = NULL
+      test_statistic_args = NULL,
+      n_bootstraps = n_bootstraps,
+      bootstrap_method = bootstrap_method,
+      posthoc_power = posthoc_power
     )
   )
 }

@@ -32,6 +32,25 @@ NULL
 #'   instead of from summary descriptors.
 #' @param summary_function_args A named list of arguments that is provided to
 #'   `summary_function`.
+#' @param n_bootstraps The number of bootstraps drawn. Default: 2000. Increase
+#'   this number in case of high significance levels (such as 0.999) to get
+#'   better coverage of the tails of the sampled distribution(s).
+#' @param bootstrap_method The method used for generating bootstraps. Baseline
+#'   random values are quantiles $u$ sampled from \eqn{U[0,1]}, with $U$ the
+#'   continuous uniform distribution. These are then converted to whatever is
+#'   required, such sample indexes. The following options are available:
+#'
+#'   * `ordinary`: Bootstraps are created completely at random from baseline
+#'   random values.
+#'
+#'   * `antithetic` (default): Half of the bootstrap samples are drawn at random
+#'   using uniform quantiles $u$, and the remaining half are paired using the
+#'   antithetic quantiles $1 - u$ on the sorted data (pairing the $k$-th
+#'   smallest value with the $k$-th largest) to induce negative correlation and
+#'   reduce variance.
+#' @param posthoc_power Flag for computation of posthoc statistical power
+#'   (i.e., the probability that the Null hypothesis would be rejected for the
+#'   observed effect). Default: `FALSE`
 #'
 #' @details A difference test assesses the difference between two variables
 #'   (samples). An example of a difference test is Student's t-test, which
@@ -59,7 +78,10 @@ difference_test <- function(
     significance_level = 0.95,
     paired = FALSE,
     summary_function = mean,
-    summary_function_args = NULL
+    summary_function_args = NULL,
+    n_bootstraps = 2000L,
+    bootstrap_method = "antithetic",
+    posthoc_power = FALSE
 ) {
   if (paired) {
     # Create test object for paired difference tests.
@@ -69,7 +91,9 @@ difference_test <- function(
       alternative = alternative,
       significance_level = significance_level,
       summary_function = summary_function,
-      summary_function_args = summary_function_args
+      summary_function_args = summary_function_args,
+      n_bootstraps = n_bootstraps,
+      bootstrap_method = bootstrap_method
     )
 
   } else {
@@ -80,15 +104,17 @@ difference_test <- function(
       alternative = alternative,
       significance_level = significance_level,
       summary_function = summary_function,
-      summary_function_args = summary_function_args
+      summary_function_args = summary_function_args,
+      n_bootstraps = n_bootstraps,
+      bootstrap_method = bootstrap_method
     )
   }
 
-  # Set the number of bootstraps.
-  object@n_bootstraps <- 1000L
-
   # Perform the test.
-  results <- run_test(object)
+  results <- run_test(
+    object,
+    compute_power = posthoc_power
+  )
 
   # Return test information.
   return(results@htest)
