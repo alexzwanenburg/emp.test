@@ -338,9 +338,25 @@ setMethod(
     bootstraps
   ) {
     # Draw random values, and then split values for further dispatching.
-    r <- .start_random_number_stream(seed=bootstraps[1L])
-    n_draw <- length(bootstraps) * object@n_draw_input_samples
+    r <- .start_random_number_stream(seed = bootstraps[1L])
+
+    if (object@bootstrap_method == "ordinary") {
+      n_draw <- length(bootstraps) * object@n_draw_input_samples
+    } else if (object@bootstrap_method == "antithetic") {
+      n_draw <- ceiling(length(bootstraps) / 2.0) * object@n_draw_samples
+    } else {
+      ..error_reached_unreachable_code(paste0("bootstrap_method was not recognised: ", object@bootstrap_method))
+    }
+
     random_values <- rstream::rstream.sample(r, n_draw)
+
+    # For antithetic bootstraps, the idea is to draw bootstraps that are at
+    # least as extreme. Thus, we combine the drawn random values with their
+    # complement.
+    if (object@bootstrap_method == "antithetic") {
+      random_values <- c(random_values, 1.0 - random_values)
+      random_values <- random_values[1L:(length(bootstraps) * object@n_draw_input_samples)]  ## Remove additional data in case of odd number of bootstraps.
+    }
 
     # Create chunks of random values. Note that this method is faster than
     # structure(split(..., cut(...))).
@@ -398,8 +414,24 @@ setMethod(
   ) {
     # Draw random values, and then split values for further dispatching.
     r <- .start_random_number_stream(seed = bootstraps[1L] + 1L)
-    n_draw <- length(bootstraps) * object@n_draw_summary_samples
+
+    if (object@bootstrap_method == "ordinary") {
+      n_draw <- length(bootstraps) * object@n_draw_summary_samples
+    } else if (object@bootstrap_method == "antithetic") {
+      n_draw <- ceiling(length(bootstraps) / 2.0) * object@n_draw_summary_samples
+    } else {
+      ..error_reached_unreachable_code(paste0("bootstrap_method was not recognised: ", object@bootstrap_method))
+    }
+
     random_values <- rstream::rstream.sample(r, n_draw)
+
+    # For antithetic bootstraps, the idea is to draw bootstraps that are at
+    # least as extreme. Thus, we combine the drawn random values with their
+    # complement.
+    if (object@bootstrap_method == "antithetic") {
+      random_values <- c(random_values, 1.0 - random_values)
+      random_values <- random_values[1L:(length(bootstraps) * object@n_draw_summary_samples)]  ## Remove additional data in case of odd number of bootstraps.
+    }
 
     # Create chunks of random values. Note that this method is faster than
     # structure(split(..., cut(...))).
