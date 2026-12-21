@@ -75,6 +75,27 @@ setMethod(
     )
     .Object@significance_level <- significance_level
 
+    # Check bootstrap_method.
+    .check_parameter_value_is_valid(
+      x = bootstrap_method,
+      var_name = "bootstrap_method",
+      values = c("ordinary", "antithetic")
+    )
+    .Object@bootstrap_method <- bootstrap_method
+
+    # Check n_bootstraps.
+    .check_is_integer(
+      x = n_bootstraps,
+      var_name = "n_bootstraps"
+    )
+    .check_number_in_valid_range(
+      x = n_bootstraps,
+      var_name = "n_bootstraps",
+      range = c(1L, Inf),
+      closed = c(TRUE, FALSE)
+    )
+    .Object@n_bootstraps <- n_bootstraps
+
     return(.Object)
   }
 )
