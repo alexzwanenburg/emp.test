@@ -172,7 +172,8 @@ setMethod(
   ),
   function(
     object,
-    cl = NULL
+    cl = NULL,
+    compute_power = FALSE
   ) {
 
     # Distribute bootstraps to runs and compute summary statistics (if
@@ -227,26 +228,29 @@ setMethod(
       cl = cl
     )
 
-    # Compute power.
-    if (length(cl) <= 1L) {
-      power_results <- mapply(
-        FUN = .bootstrap_test,
-        bootstraps = bootstraps,
-        MoreArgs = list(object = object),
-        SIMPLIFY = FALSE,
-        USE.NAMES = FALSE
-      )
-    } else {
-      power_results <- parallel::clusterMap(
-        cl = cl,
-        fun = .bootstrap_test,
-        bootstraps = bootstraps,
-        MoreArgs = list(object = object),
-        SIMPLIFY = FALSE,
-        USE.NAMES = FALSE
-      )
+    power_results <- NULL
+    if (compute_power) {
+      # Compute power.
+      if (length(cl) <= 1L) {
+        power_results <- mapply(
+          FUN = .bootstrap_test,
+          bootstraps = bootstraps,
+          MoreArgs = list(object = object),
+          SIMPLIFY = FALSE,
+          USE.NAMES = FALSE
+        )
+      } else {
+        power_results <- parallel::clusterMap(
+          cl = cl,
+          fun = .bootstrap_test,
+          bootstraps = bootstraps,
+          MoreArgs = list(object = object),
+          SIMPLIFY = FALSE,
+          USE.NAMES = FALSE
+        )
+      }
+      power_results <- aggregate_results(x = power_results)
     }
-    power_results <- aggregate_results(x = power_results)
 
     # Get test results and generate htest object.
     htest <- .compute_test_results(
@@ -522,10 +526,12 @@ setMethod(
     power_results,
     ...
   ) {
-    # Compute statistical power based on bootstrap tests.
-    for (group in names(power_results)) {
-      statistical_power <- sum(power_results[[group]]$reject_null) / length(power_results[[group]]$reject_null)
-      point_results[[group]]$power <- statistical_power
+    if (!is.null(power_results)) {
+      # Compute posthoc statistical power based on bootstrap tests.
+      for (group in names(power_results)) {
+        statistical_power <- sum(power_results[[group]]$reject_null) / length(power_results[[group]]$reject_null)
+        point_results[[group]]$power <- statistical_power
+      }
     }
 
     return(point_results)
