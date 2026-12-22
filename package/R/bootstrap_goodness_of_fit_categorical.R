@@ -584,6 +584,9 @@ setMethod(
         "expected" = object@expected * n_samples,
         "null" = object@summary_data[[group]]
       )
+
+      # Increment random value index counter.
+      index_start <- index_end + 1L
     }
 
     # Add all
