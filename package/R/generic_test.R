@@ -374,7 +374,7 @@ setMethod(
     if (object@bootstrap_method == "ordinary") {
       n_draw <- length(bootstraps) * object@n_draw_input_samples
     } else if (object@bootstrap_method == "antithetic") {
-      n_draw <- ceiling(length(bootstraps) / 2.0) * object@n_draw_samples
+      n_draw <- ceiling(length(bootstraps) / 2.0) * object@n_draw_input_samples
     } else {
       ..error_reached_unreachable_code(paste0("bootstrap_method was not recognised: ", object@bootstrap_method))
     }
