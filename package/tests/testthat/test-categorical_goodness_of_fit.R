@@ -18,7 +18,24 @@ testthat::test_that(
     testthat::expect_length(results_1, 3L)
     testthat::expect_setequal(names(results_1), c("x_1", "x_2", "all"))
     testthat::expect_lte(abs(results_1$all$p_value - results_2$p.value), 0.02)
+    testthat::expect_true(abs(results_1$all$test_statistic_observed - results_2$statistic) < 0.01)
+    testthat::expect_true(abs(results_1$all$test_statistic_observed - 12.05062) < 0.01)
     testthat::expect_lte(results_2$p.value, 0.05)
+    testthat::expect_true(abs(results_1$x_1$p_value - 0.06207299) < 0.01)
+    testthat::expect_true(abs(results_1$x_2$p_value - 0.03882686) < 0.01)
+    testthat::expect_true(abs(results_1$all$p_value - 0.01784891) < 0.01)
+
+    # Test with posthoc power.
+    results_1_ph <- emp.test::categorical_goodness_of_fit_test(
+      x_1,
+      x_2,
+      test_statistic = "chi_squared",
+      posthoc_power = TRUE
+    )
+    testthat::expect_null(results_1$x_1$power)
+    testthat::expect_null(results_1$all$power)
+    testthat::expect_true(abs(results_1_ph$x_1$power - 0.587) < 0.01)
+    testthat::expect_true(abs(results_1_ph$all$power - 0.802) < 0.01)
 
     # Observed are characters.
     x_1c <- c("alpha", "beta", "gamma")[emp.test:::.rcat(50L, p_categories = c(1/3, 1/3, 1/3), seed = 19L)]

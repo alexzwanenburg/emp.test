@@ -276,6 +276,7 @@ setMethod(
           USE.NAMES = FALSE
         )
       }
+
       power_results <- aggregate_results(x = power_results)
     }
 
