@@ -880,7 +880,7 @@ setMethod(
 ## ..bootstrap_test ------------------------------------------------------------
 setMethod(
   "..bootstrap_test",
-  signature(object = "empiricalCategoricalGOFTest"),
+  signature(object = "empiricalCategoricalGOFPointTest"),
   function(
     object,
     random_values,
