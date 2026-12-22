@@ -19,6 +19,19 @@ testthat::test_that(
     testthat::expect_lte(abs(results_1_ks$x_1$p_value - results_2$p.value), 0.04)
     testthat::expect_lte(results_1_ks$x_1$p_value, 0.25)
     testthat::expect_gte(results_1_ks$x_1$p_value, 0.15)
+    testthat::expect_true(abs(results_1_ks$x_1$test_statistic_observed - 0.1410526) < 0.01)
+    testthat::expect_true(abs(results_1_ks$x_1$p_value - 0.2090485) < 0.01)
+
+    # With posthoc power.
+    results_1_ks_2 <- emp.test::numerical_goodness_of_fit_test(
+      x_1,
+      x_2,
+      test_statistic = "kolmogorov-smirnov",
+      posthoc_power = TRUE
+    )
+    testthat::expect_null(results_1_ks$x_1$power)
+    testthat::expect_true(abs(results_1_ks_2$x_1$power - 0.350) < 0.01)
+
 
     # With numeric values as expected.
     results_1 <- emp.test::numerical_goodness_of_fit_test(
