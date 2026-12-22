@@ -36,6 +36,7 @@ testthat::test_that(
     testthat::expect_null(results_1$all$power)
     testthat::expect_true(abs(results_1_ph$x_1$power - 0.587) < 0.01)
     testthat::expect_true(abs(results_1_ph$all$power - 0.802) < 0.01)
+    testthat::expect_true(abs(results_1$all$p_value - results_1_ph$all$p_value) < 1E-6)
 
     # Observed are characters.
     x_1c <- c("alpha", "beta", "gamma")[emp.test:::.rcat(50L, p_categories = c(1/3, 1/3, 1/3), seed = 19L)]
@@ -77,6 +78,7 @@ testthat::test_that(
     testthat::expect_setequal(names(results_1fact), c("x_1", "x_2", "all"))
     testthat::expect_lte(abs(results_1fact$all$p_value - results_2fact$p.value), 0.01)
     testthat::expect_lte(results_2fact$p.value, 0.01)
+    testthat::expect_true(abs(results_1fact$all$test_statistic_observed - 10.44313) < 0.01)  # Note that the statistic for chisq.test is 9.1539 due to continuity correction.
 
     # Test with one sample.
     results_1 <- emp.test::categorical_goodness_of_fit_test(
@@ -89,8 +91,8 @@ testthat::test_that(
     testthat::expect_length(results_1, 1L)
     testthat::expect_setequal(names(results_1), c("x_1"))
     testthat::expect_lte(abs(results_1$x_1$p_value - results_2$p.value), 0.02)
-    testthat::expect_lte(results_2$p.value, 0.09)
-    testthat::expect_gte(results_2$p.value, 0.08)
+    testthat::expect_true(abs(results_1$x_1$test_statistic_observed - results_2$statistic) < 0.01)
+    testthat::expect_true(abs(results_1$x_1$p_value - 0.07057157) < 0.01)
 
     # Test one sample against another sample.
     # Note: no direct equivalent for stats::chisq.test.
@@ -105,8 +107,7 @@ testthat::test_that(
     testthat::expect_length(results_1b, 1L)
     testthat::expect_setequal(names(results_1b), c("x_1"))
     testthat::expect_lte(abs(results_1b$x_1$p_value - results_1$x_1$p_value), 0.10)
-    testthat::expect_lte(results_1b$x_1$p_value, 0.02)
-    testthat::expect_gte(results_1b$x_1$p_value, 0.01)
+    testthat::expect_true(abs(results_1b$x_1$p_value - 0.01058157) < 0.01)
 
     # Test using g-test.
     results_1c <- emp.test::categorical_goodness_of_fit_test(
@@ -116,8 +117,7 @@ testthat::test_that(
     )
     testthat::expect_length(results_1c, 1L)
     testthat::expect_setequal(names(results_1c), c("x_1"))
-    testthat::expect_lte(results_1c$x_1$p_value, 0.03)
-    testthat::expect_gte(results_1c$x_1$p_value, 0.02)
+    testthat::expect_true(abs(results_1c$x_1$p_value - 0.0235794) < 0.01)
 
     # Test using cressie_read.
     results_1d <- emp.test::categorical_goodness_of_fit_test(
@@ -127,8 +127,7 @@ testthat::test_that(
     )
     testthat::expect_length(results_1d, 1L)
     testthat::expect_setequal(names(results_1d), c("x_1"))
-    testthat::expect_lte(results_1d$x_1$p_value, 0.02)
-    testthat::expect_gte(results_1d$x_1$p_value, 0.01)
+    testthat::expect_true(abs(results_1d$x_1$p_value - 0.01558074) < 0.01)
 
     # Test using cressie_read and custom lambda.
     results_1e <- emp.test::categorical_goodness_of_fit_test(
@@ -149,8 +148,7 @@ testthat::test_that(
     )
     testthat::expect_length(results_1f, 1L)
     testthat::expect_setequal(names(results_1f), c("x_1"))
-    testthat::expect_lte(results_1f$x_1$p_value, 0.05)
-    testthat::expect_gte(results_1f$x_1$p_value, 0.04)
+    testthat::expect_true(abs(results_1f$x_1$p_value - 0.04057657) < 0.01)
 
     # Test using custom test-statistic and custom arguments.
     results_1g <- emp.test::categorical_goodness_of_fit_test(
@@ -173,8 +171,7 @@ testthat::test_that(
     testthat::expect_length(results_1h, 1L)
     testthat::expect_setequal(names(results_1h), c("x_1"))
     testthat::expect_equivalent(round(results_1h$x_1$expected, digits = 2L), c(0.25, 0.5, 0.25))
-    testthat::expect_lte(results_1h$x_1$p_value, 0.09)
-    testthat::expect_gte(results_1h$x_1$p_value, 0.08)
+    testthat::expect_true(abs(results_1h$x_1$p_value - 0.0908182) < 0.01)
 
     # Test using expected as a function that produces a sequence of characters.
     x_1c <- x_1
@@ -235,8 +232,7 @@ testthat::test_that(
     )
     testthat::expect_length(results_1o, 1L)
     testthat::expect_setequal(names(results_1o), c("x_1"))
-    testthat::expect_lte(results_1o$x_1$p_value, 0.03)
-    testthat::expect_gte(results_1o$x_1$p_value, 0.02)
+    testthat::expect_true(abs(results_1o$x_1$p_value - 0.0235794) < 0.01)
 
     # Test using kuiper test statistic.
     results_1p <- emp.test::categorical_goodness_of_fit_test(
@@ -246,8 +242,7 @@ testthat::test_that(
     )
     testthat::expect_length(results_1p, 1L)
     testthat::expect_setequal(names(results_1p), c("x_1"))
-    testthat::expect_lte(results_1p$x_1$p_value, 0.02)
-    testthat::expect_gte(results_1p$x_1$p_value, 0.01)
+    testthat::expect_true(abs(results_1p$x_1$p_value - 0.009331778) < 0.01)
   }
 )
 
@@ -270,10 +265,8 @@ testthat::test_that(
     )
     testthat::expect_length(results_1, 2L)
     testthat::expect_setequal(names(results_1), c("x_1", "x_2"))
-    testthat::expect_lte(results_1$x_1$p_value, 0.09)
-    testthat::expect_gte(results_1$x_1$p_value, 0.08)
-    testthat::expect_lte(results_1$x_2$p_value, 0.03)
-    testthat::expect_gte(results_1$x_2$p_value, 0.02)
+    testthat::expect_true(abs(results_1$x_1$p_value - 0.07732761) < 0.01)
+    testthat::expect_true(abs(results_1$x_2$p_value - 0.02599734) < 0.01)
 
     results_2 <- emp.test::pointwise_categorical_goodness_of_fit_test(
       x_1,
@@ -283,5 +276,17 @@ testthat::test_that(
     testthat::expect_setequal(names(results_2), c("x_1", "x_2"))
     testthat::expect_equal(results_1$x_1$p_value, results_2$x_1$p_value)
     testthat::expect_equal(results_1$x_2$p_value, results_2$x_2$p_value)
+
+    # With posthoc power.
+    results_3 <- emp.test::pointwise_categorical_goodness_of_fit_test(
+      x_1,
+      x_2,
+      posthoc_power = TRUE
+    )
+    testthat::expect_null(results_2$x_1$power)
+    testthat::expect_true(abs(results_3$x_1$p_value - results_2$x_1$p_value) < 0.01)
+    testthat::expect_true(abs(results_3$x_2$p_value - results_2$x_2$p_value) < 0.01)
+    testthat::expect_true(abs(results_3$x_1$power - 0.563) < 0.01)
+    testthat::expect_true(abs(results_3$x_2$power - 0.7215) < 0.01)
   }
 )
