@@ -282,5 +282,16 @@ testthat::test_that(
     testthat::expect_equal(names(results_1_qf_2), "x_1")
     testthat::expect_length(results_1_qf_2$x_1$pointwise_tests, length(x_1))
     testthat::expect_true(abs(results_1_qf_2$x_1$p_value - 0.7380244) < 0.01)
+
+    # Test with power computations
+    results_1_qf_3 <- emp.test::pointwise_numerical_goodness_of_fit_test(
+      x_1,
+      qf = stats::qnorm,
+      qf_args = list("mean" = 1.0, "sd" = 1.0),
+      posthoc_power = TRUE
+    )
+    testthat::expect_null(results_1_qf_2$x_1$power)
+    testthat::expect_true(abs(results_1_qf_3$x_1$power - 0.226) < 0.01)
+    testthat::expect_true(abs(results_1_qf_3$x_1$p_value - results_1_qf_2$x_1$p_value) < 1E-6)
   }
 )
