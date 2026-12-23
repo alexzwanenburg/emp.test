@@ -30,6 +30,15 @@ testthat::test_that(
     testthat::expect_lte(abs(results_1$x_1$p_value - p_value), 0.02)
     testthat::expect_true(abs(results_1$x_1$p_value - 0.2725) < 0.001)
 
+    # With posthoc power
+    results_1_pw <- emp.test::one_sample_equivalence_test(
+      x_1 = x_1,
+      tolerance = 0.315,
+      posthoc_power = TRUE
+    )
+    testthat::expect_null(results_1$x_1$power)
+    testthat::expect_true(abs(results_1_pw$x_1$power - 0.723) < 0.001)
+
     # Larger tolerance --> lower p-value
     results_2 <- emp.test::one_sample_equivalence_test(
       x_1 = x_1,
@@ -92,6 +101,16 @@ testthat::test_that(
 
     testthat::expect_lte(abs(results_1$x_1$p_value - p_value), 0.01)
     testthat::expect_true(abs(results_1$x_1$p_value - 0.047) < 0.001)
+
+    # With posthoc power
+    results_1_pw <- emp.test::one_sample_equivalence_test(
+      x_1 = x_1,
+      tolerance = -0.05,
+      alternative = "not_inferior",
+      posthoc_power = TRUE
+    )
+    testthat::expect_null(results_1$x_1$power)
+    testthat::expect_true(abs(results_1_pw$x_1$power - 0.768) < 0.001)
 
     # Larger tolerance --> lower p-value
     results_2 <- emp.test::one_sample_equivalence_test(
@@ -161,6 +180,16 @@ testthat::test_that(
     testthat::expect_equal(names(results_1), "x_1")
     testthat::expect_lte(abs(results_1$x_1$p_value - p_value), 0.02)
     testthat::expect_true(abs(results_1$x_1$p_value - 0.2725) < 0.001)
+
+    # With posthoc power
+    results_1_pw <- emp.test::one_sample_equivalence_test(
+      x_1 = x_1,
+      tolerance = 0.315,
+      alternative = "not_superior",
+      posthoc_power = TRUE
+    )
+    testthat::expect_null(results_1$x_1$power)
+    testthat::expect_true(abs(results_1_pw$x_1$power - 0.723) < 0.001)
 
     # Larger tolerance --> lower p-value
     results_2 <- emp.test::one_sample_equivalence_test(
