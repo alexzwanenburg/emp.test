@@ -18,6 +18,15 @@ testthat::test_that(
     testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.05)
     testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.5075633) < 0.001)
 
+    # With posthoc power
+    results_1_pw <- emp.test::difference_test(
+      x_1 = x_1,
+      x_2 = x_1 + 0.3,
+      posthoc_power = TRUE
+    )
+    testthat::expect_null(results_1$`x_1 - x_2`$power)
+    testthat::expect_true(abs(results_1_pw$`x_1 - x_2`$power - 0.6185) < 0.001)
+
     # No difference.
     results_1 <- emp.test::difference_test(
       x_1 = x_1,
@@ -84,6 +93,16 @@ testthat::test_that(
     testthat::expect_length(results_1$`x_1 - x_2`$confidence_interval, 2L)
     testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.02)
     testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.2537817) < 0.001)
+
+    # With posthoc power
+    results_1_pw <- emp.test::difference_test(
+      x_1 = x_1,
+      x_2 = x_1 + 0.25,
+      alternative = "less",
+      posthoc_power = TRUE
+    )
+    testthat::expect_null(results_1$`x_1 - x_2`$power)
+    testthat::expect_true(abs(results_1_pw$`x_1 - x_2`$power - 0.5585) < 0.001)
 
     # No difference.
     results_1 <- emp.test::difference_test(
@@ -173,6 +192,16 @@ testthat::test_that(
     testthat::expect_length(results_1$`x_1 - x_2`$confidence_interval, 2L)
     testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.01)
     testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.2671071) < 0.001)
+
+    # With posthoc power
+    results_1_pw <- emp.test::difference_test(
+      x_1 = x_1,
+      x_2 = x_1 - 0.27,
+      alternative = "greater",
+      posthoc_power = TRUE
+    )
+    testthat::expect_null(results_1$`x_1 - x_2`$power)
+    testthat::expect_true(abs(results_1_pw$`x_1 - x_2`$power - 0.7915) < 0.001)
 
     # No difference.
     results_1 <- emp.test::difference_test(
@@ -305,8 +334,19 @@ testthat::test_that(
       summary_function = stats::quantile,
       summary_function_args = list("probs" = 0.75)
     )
-    testthat::expect_equal(names(results_1), "x_1 - x_2")
+    testthat::expect_equal(names(results_2), "x_1 - x_2")
     testthat::expect_length(results_2$`x_1 - x_2`$confidence_interval, 2L)
     testthat::expect_true(abs(results_2$`x_1 - x_2`$p_value - 0.6160296) < 0.001)
+
+    # With posthoc power
+    results_2_pw <- emp.test::difference_test(
+      x_1 = x_1,
+      x_2 = x_1 + 0.4,
+      summary_function = stats::quantile,
+      summary_function_args = list("probs" = 0.75),
+      posthoc_power = TRUE
+    )
+    testthat::expect_null(results_2$`x_1 - x_2`$power)
+    testthat::expect_true(abs(results_2_pw$`x_1 - x_2`$power - 0.0955) < 0.001)
   }
 )
