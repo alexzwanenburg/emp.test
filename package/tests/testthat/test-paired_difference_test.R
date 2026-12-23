@@ -20,6 +20,16 @@ testthat::test_that(
     testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.01)
     testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.002403888) < 0.001)
 
+    # With posthoc power
+    results_1_pw <- emp.test::difference_test(
+      x_1 = x_1,
+      x_2 = x_1 + 0.07 + emp.test:::.rnorm(50L, sd = 0.2, seed = 20L),
+      paired = TRUE,
+      posthoc_power = TRUE
+    )
+    testthat::expect_null(results_1$x_1$power)
+    testthat::expect_true(abs(results_1_pw$x_1$power - 0.3295) < 0.001)
+
     # No difference.
     results_1 <- emp.test::difference_test(
       x_1 = x_1,
@@ -60,6 +70,17 @@ testthat::test_that(
     testthat::expect_length(results_1$`x_1 - x_2`$confidence_interval, 2L)
     testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.01)
     testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.001201944) < 0.001)
+
+    # With posthoc power
+    results_1_pw <- emp.test::difference_test(
+      x_1 = x_1,
+      x_2 = x_1 + 0.061 + emp.test:::.rnorm(50L, sd = 0.2, seed = 20L),
+      alternative = "less",
+      paired = TRUE,
+      posthoc_power = TRUE
+    )
+    testthat::expect_null(results_1$x_1$power)
+    testthat::expect_true(abs(results_1_pw$x_1$power - 0.174) < 0.001)
 
     # With negative difference
     x_2 <- x_1 - 0.1 + emp.test:::.rnorm(50L, sd = 0.2, seed = 20L)
@@ -104,6 +125,17 @@ testthat::test_that(
     testthat::expect_length(results_1$`x_1 - x_2`$confidence_interval, 2L)
     testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.01)
     testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.9987981) < 0.001)
+
+    # With posthoc power
+    results_1_pw <- emp.test::difference_test(
+      x_1 = x_1,
+      x_2 = x_1 - 0.033 + emp.test:::.rnorm(50L, sd = 0.2, seed = 20L),
+      alternative = "greater",
+      paired = TRUE,
+      posthoc_power = TRUE
+    )
+    testthat::expect_null(results_1$x_1$power)
+    testthat::expect_true(abs(results_1_pw$x_1$power - 0.5945) < 0.001)
 
     # With negative difference
     x_2 <- x_1 - 0.1 + emp.test:::.rnorm(50L, sd = 0.2, seed = 20L)
