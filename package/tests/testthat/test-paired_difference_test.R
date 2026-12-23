@@ -16,10 +16,9 @@ testthat::test_that(
       y = x_2,
       paired = TRUE
     )
-    testthat::expect_length(results_1[[1L]]$confidence_interval, 2L)
-    testthat::expect_lte(abs(results_1[[1L]]$p_value - results_2$p.value), 0.05)
-    testthat::expect_lte(results_2$p.value, 0.010)
-    testthat::expect_gte(results_2$p.value, 0.005)
+    testthat::expect_length(results_1$`x_1 - x_2`$confidence_interval, 2L)
+    testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.01)
+    testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.002403888) < 0.001)
 
     # No difference.
     results_1 <- emp.test::difference_test(
@@ -58,10 +57,9 @@ testthat::test_that(
       alternative = "less",
       paired = TRUE
     )
-    testthat::expect_length(results_1[[1L]]$confidence_interval, 2L)
-    testthat::expect_lte(abs(results_1[[1L]]$p_value - results_2$p.value), 0.05)
-    testthat::expect_lte(results_2$p.value, 0.005)
-    testthat::expect_gte(results_2$p.value, 0.001)
+    testthat::expect_length(results_1$`x_1 - x_2`$confidence_interval, 2L)
+    testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.01)
+    testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.001201944) < 0.001)
 
     # With negative difference
     x_2 <- x_1 - 0.1 + emp.test:::.rnorm(50L, sd = 0.2, seed = 20L)
@@ -77,8 +75,8 @@ testthat::test_that(
       alternative = "less",
       paired = TRUE
     )
-    testthat::expect_lte(abs(results_1[[1L]]$p_value - results_2$p.value), 0.02)
-    testthat::expect_gte(results_2$p.value, 0.99)
+    testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.01)
+    testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.9996667) < 0.001)
   }
 )
 
@@ -103,9 +101,9 @@ testthat::test_that(
       alternative = "greater",
       paired = TRUE
     )
-    testthat::expect_length(results_1[[1L]]$confidence_interval, 2L)
-    testthat::expect_lte(abs(results_1[[1L]]$p_value - results_2$p.value), 0.02)
-    testthat::expect_gte(results_2$p.value, 0.99)
+    testthat::expect_length(results_1$`x_1 - x_2`$confidence_interval, 2L)
+    testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.01)
+    testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.9987981) < 0.001)
 
     # With negative difference
     x_2 <- x_1 - 0.1 + emp.test:::.rnorm(50L, sd = 0.2, seed = 20L)
@@ -121,8 +119,9 @@ testthat::test_that(
       alternative = "greater",
       paired = TRUE
     )
-    testthat::expect_lte(abs(results_1[[1L]]$p_value - results_2$p.value), 0.001)
+    testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.001)
     testthat::expect_lte(results_2$p.value, 0.001)
+    testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.0003332778) < 0.001)
   }
 )
 
@@ -157,17 +156,15 @@ testthat::test_that(
     )
     testthat::expect_length(results_1$`x_1 - x_2`$confidence_interval, 2L)
     testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2a$p.value), 0.01)
-    testthat::expect_lte(results_2a$p.value, 0.01)
+    testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.002403888) < 0.001)
 
     testthat::expect_length(results_1$`x_1 - x_3`$confidence_interval, 2L)
     testthat::expect_lte(abs(results_1$`x_1 - x_3`$p_value - results_2b$p.value), 0.01)
-    testthat::expect_lte(results_2b$p.value, 0.01)
-    testthat::expect_lte(results_2a$p.value, results_2b$p.value)  # The difference between x_1 and x_2 is larger than between x_1 and x_3
+    testthat::expect_true(abs(results_1$`x_1 - x_3`$p_value - 0.005563418) < 0.001)
 
     testthat::expect_length(results_1$`x_2 - x_3`$confidence_interval, 2L)
     testthat::expect_lte(abs(results_1$`x_2 - x_3`$p_value - results_2c$p.value), 0.05)
-    testthat::expect_lte(results_2c$p.value, 0.90)
-    testthat::expect_gte(results_2c$p.value, 0.85)
+    testthat::expect_true(abs(results_1$`x_2 - x_3`$p_value - 0.8443393) < 0.001)
   }
 )
 
@@ -187,7 +184,7 @@ testthat::test_that(
       paired = TRUE
     )
     testthat::expect_length(results_1$`x_1 - x_2`$confidence_interval, 2L)
-    testthat::expect_lte(results_1$`x_1 - x_2`$p_value, 0.01)
+    testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.0006665556) < 0.001)
 
     # Percentile.
     results_2 <- emp.test::difference_test(
@@ -197,7 +194,7 @@ testthat::test_that(
       summary_function_args = list("probs" = 0.75)
     )
     testthat::expect_length(results_2$`x_1 - x_2`$confidence_interval, 2L)
-    testthat::expect_lte(results_1$`x_1 - x_2`$p_value, 0.01)
+    testthat::expect_true(abs(results_2$`x_1 - x_2`$p_value - 0.001256165) < 0.001)
   }
 )
 
@@ -222,11 +219,8 @@ testthat::test_that(
     t <- (mu) / sigma
     p <- 2.0 * stats::pt(q = -abs(t), df = length(x_1) - 1L)
 
-    testthat::expect_length(results_1[[1L]]$confidence_interval, 2L)
-    testthat::expect_lte(abs(results_1$x_1$p_value - p), 0.15)
-
-        # Difference is larger than for tests using sample means, since x_1 and x_2 are not fully normally distributed.
-    testthat::expect_lte(results_1$x_1$p_value, 0.65)
-    testthat::expect_gte(results_1$x_1$p_value, 0.55)
+    testthat::expect_length(results_1$`x_1 - x_2`$confidence_interval, 2L)
+    testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - p), 0.1)
+    testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.6062998) < 0.001)
   }
 )
