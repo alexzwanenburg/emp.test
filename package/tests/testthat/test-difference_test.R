@@ -80,10 +80,10 @@ testthat::test_that(
       y = x_1 + 0.1,
       alternative = "less"
     )
+    testthat::expect_equal(names(results_1), "x_1 - x_2")
     testthat::expect_length(results_1$`x_1 - x_2`$confidence_interval, 2L)
-    testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.05)
-    testthat::expect_lte(results_2$p.value, 0.27)
-    testthat::expect_gte(results_2$p.value, 0.25)
+    testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.02)
+    testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.2537817) < 0.001)
 
     # No difference.
     results_1 <- emp.test::difference_test(
@@ -96,8 +96,10 @@ testthat::test_that(
       y = x_1,
       alternative = "less"
     )
-    testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.05)
+    testthat::expect_equal(names(results_1), "x_1 - x_2")
+    testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.02)
     testthat::expect_equal(results_2$p.value, 0.50)
+    testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.4848083) < 0.001)
 
     # Medium difference
     results_1 <- emp.test::difference_test(
@@ -110,8 +112,10 @@ testthat::test_that(
       y = x_1 + 0.4,
       alternative = "less"
     )
+    testthat::expect_equal(names(results_1), "x_1 - x_2")
     testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.02)
     testthat::expect_lte(results_2$p.value, 0.05)
+    testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.00224962) < 0.001)
 
     # Medium negative difference
     results_1 <- emp.test::difference_test(
@@ -124,8 +128,10 @@ testthat::test_that(
       y = x_1 - 0.4,
       alternative = "less"
     )
-    testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.02)
+    testthat::expect_equal(names(results_1), "x_1 - x_2")
+    testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.01)
     testthat::expect_gte(results_2$p.value, 0.95)
+    testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.9928018) < 0.001)
 
     # Large difference
     results_1 <- emp.test::difference_test(
@@ -138,8 +144,10 @@ testthat::test_that(
       y = x_1 + 1.0,
       alternative = "less"
     )
+    testthat::expect_equal(names(results_1), "x_1 - x_2")
     testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.01)
     testthat::expect_lte(results_2$p.value, 0.001)
+    testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.0003332778) < 0.001)
   }
 )
 
@@ -161,10 +169,10 @@ testthat::test_that(
       y = x_1 - 0.1,
       alternative = "greater"
     )
+    testthat::expect_equal(names(results_1), "x_1 - x_2")
     testthat::expect_length(results_1$`x_1 - x_2`$confidence_interval, 2L)
-    testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.05)
-    testthat::expect_lte(results_2$p.value, 0.28)
-    testthat::expect_gte(results_2$p.value, 0.25)
+    testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.01)
+    testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.2671071) < 0.001)
 
     # No difference.
     results_1 <- emp.test::difference_test(
@@ -177,8 +185,10 @@ testthat::test_that(
       y = x_1,
       alternative = "greater"
     )
-    testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.05)
+    testthat::expect_equal(names(results_1), "x_1 - x_2")
+    testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.02)
     testthat::expect_equal(results_2$p.value, 0.50)
+    testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.5151917) < 0.001)
 
     # Medium difference
     results_1 <- emp.test::difference_test(
@@ -191,8 +201,10 @@ testthat::test_that(
       y = x_1 - 0.4,
       alternative = "greater"
     )
-    testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.02)
-    testthat::expect_lte(results_2$p.value, 0.05)
+    testthat::expect_equal(names(results_1), "x_1 - x_2")
+    testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.01)
+    testthat::expect_lte(results_2$p.value, 0.01)
+    testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.007198191) < 0.001)
 
     # Medium negative difference
     results_1 <- emp.test::difference_test(
@@ -205,8 +217,10 @@ testthat::test_that(
       y = x_1 + 0.4,
       alternative = "greater"
     )
-    testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.02)
-    testthat::expect_gte(results_2$p.value, 0.95)
+    testthat::expect_equal(names(results_1), "x_1 - x_2")
+    testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.01)
+    testthat::expect_gte(results_2$p.value, 0.99)
+    testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.9977504) < 0.001)
 
     # Large difference
     results_1 <- emp.test::difference_test(
@@ -219,8 +233,10 @@ testthat::test_that(
       y = x_1 - 1.0,
       alternative = "greater"
     )
-    testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.01)
+    testthat::expect_equal(names(results_1), "x_1 - x_2")
+    testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2$p.value), 0.001)
     testthat::expect_lte(results_2$p.value, 0.001)
+    testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.0003332741) < 0.001)
   }
 )
 
@@ -248,18 +264,20 @@ testthat::test_that(
       x = x_1 + 0.2,
       y = x_1 + 0.6
     )
+    testthat::expect_setequal(names(results_1), c("x_1 - x_2", "x_1 - x_3", "x_2 - x_3"))
     testthat::expect_length(results_1$`x_1 - x_2`$confidence_interval, 2L)
-    testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2a$p.value), 0.05)
-    testthat::expect_lte(results_2a$p.value, 0.25)
-    testthat::expect_gte(results_2a$p.value, 0.20)
+    testthat::expect_lte(abs(results_1$`x_1 - x_2`$p_value - results_2a$p.value), 0.02)
+    testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.1922046) < 0.001)
 
     testthat::expect_length(results_1$`x_1 - x_3`$confidence_interval, 2L)
-    testthat::expect_lte(abs(results_1$`x_1 - x_3`$p_value - results_2b$p.value), 0.05)
+    testthat::expect_lte(abs(results_1$`x_1 - x_3`$p_value - results_2b$p.value), 0.02)
     testthat::expect_lte(results_2b$p.value, 0.001)
+    testthat::expect_true(abs(results_1$`x_1 - x_3`$p_value - 0.0006665556) < 0.001)
 
     testthat::expect_length(results_1$`x_2 - x_3`$confidence_interval, 2L)
-    testthat::expect_lte(abs(results_1$`x_2 - x_3`$p_value - results_2c$p.value), 0.05)
+    testthat::expect_lte(abs(results_1$`x_2 - x_3`$p_value - results_2c$p.value), 0.02)
     testthat::expect_lte(results_2c$p.value, 0.02)
+    testthat::expect_true(abs(results_1$`x_2 - x_3`$p_value - 0.01237677) < 0.001)
   }
 )
 
@@ -276,8 +294,9 @@ testthat::test_that(
       x_2 = x_1 + 0.1,
       summary_function = stats::sd
     )
+    testthat::expect_equal(names(results_1), "x_1 - x_2")
     testthat::expect_length(results_1$`x_1 - x_2`$confidence_interval, 2L)
-    testthat::expect_gte(results_1$`x_1 - x_2`$p_value, 0.95)
+    testthat::expect_true(abs(results_1$`x_1 - x_2`$p_value - 0.977775) < 0.001)
 
     # Percentile.
     results_2 <- emp.test::difference_test(
@@ -286,8 +305,8 @@ testthat::test_that(
       summary_function = stats::quantile,
       summary_function_args = list("probs" = 0.75)
     )
+    testthat::expect_equal(names(results_1), "x_1 - x_2")
     testthat::expect_length(results_2$`x_1 - x_2`$confidence_interval, 2L)
-    testthat::expect_lte(results_2$`x_1 - x_2`$p_value, 0.65)
-    testthat::expect_gte(results_2$`x_1 - x_2`$p_value, 0.60)
+    testthat::expect_true(abs(results_2$`x_1 - x_2`$p_value - 0.6160296) < 0.001)
   }
 )
