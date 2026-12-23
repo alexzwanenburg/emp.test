@@ -422,7 +422,7 @@ setMethod(
   }
 
   # Compute effect.
-  effect <- stats::median(x, type = 8L)
+  effect <- .median(x)
 
   # Compute confidence interval for effect.
   ci <- stats::quantile(x, probs = object@percentiles, type = 8L, names = FALSE)
