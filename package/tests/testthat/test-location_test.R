@@ -18,6 +18,15 @@ testthat::test_that(
     testthat::expect_lte(abs(results_1$x_1$p_value - results_2$p.value), 0.02)
     testthat::expect_true(abs(results_1$x_1$p_value - 0.7525321) < 0.01)
 
+    # Medium difference with posthoc power.
+    results_1_pw <- emp.test::location_test(
+      x_1 = x_1,
+      location = 0.35,
+      posthoc_power = TRUE
+    )
+    testthat::expect_null(results_1$x_1$power)
+    testthat::expect_true(abs(results_1_pw$x_1$power - 0.7115) < 0.01)
+
     # No difference.
     results_1 <- emp.test::location_test(
       x_1 = x_1,
@@ -84,6 +93,16 @@ testthat::test_that(
     testthat::expect_equal(names(results_1), "x_1")
     testthat::expect_lte(abs(results_1$x_1$p_value - results_2$p.value), 0.01)
     testthat::expect_true(abs(results_1$x_1$p_value - 0.6237339) < 0.001)
+
+    # Medium difference with posthoc power.
+    results_1_pw <- emp.test::location_test(
+      x_1 = x_1,
+      location = 0.31,
+      alternative = "less",
+      posthoc_power = TRUE
+    )
+    testthat::expect_null(results_1$x_1$power)
+    testthat::expect_true(abs(results_1_pw$x_1$power - 0.307) < 0.01)
 
     # No difference.
     results_1 <- emp.test::location_test(
@@ -173,6 +192,16 @@ testthat::test_that(
     testthat::expect_length(results_1$x_1$confidence_interval, 2L)
     testthat::expect_lte(abs(results_1$x_1$p_value - results_2$p.value), 0.01)
     testthat::expect_true(abs(results_1$x_1$p_value - 0.3762661) < 0.001)
+
+    # Medium difference with posthoc power.
+    results_1_pw <- emp.test::location_test(
+      x_1 = x_1,
+      location = -0.05,
+      alternative = "greater",
+      posthoc_power = TRUE
+    )
+    testthat::expect_null(results_1$x_1$power)
+    testthat::expect_true(abs(results_1_pw$x_1$power - 0.7345) < 0.01)
 
     # No difference.
     results_1 <- emp.test::location_test(
@@ -292,6 +321,16 @@ testthat::test_that(
     testthat::expect_length(results_1$x_1$confidence_interval, 2L)
     testthat::expect_true(abs(results_1$x_1$p_value - 0.7607229) < 0.001)
 
+    # With posthoc power.
+    results_1_pw <- emp.test::location_test(
+      x_1 = x_1,
+      location = 0.66,
+      summary_function = stats::sd,
+      posthoc_power = TRUE
+    )
+    testthat::expect_null(results_1$x_1$power)
+    testthat::expect_true(abs(results_1_pw$x_1$power - 0.5455) < 0.01)
+
     # Percentile.
     results_2 <- emp.test::location_test(
       x_1 = x_1,
@@ -330,5 +369,15 @@ testthat::test_that(
     # Difference is larger than for tests using sample means, since x_1 is not fully normally distributed.
     testthat::expect_lte(abs(results_1$x_1$p_value - p), 0.10)
     testthat::expect_true(abs(results_1$x_1$p_value - 0.8076146) < 0.001)
+
+    # With posthoc power.
+    results_1_pw <- emp.test::location_test(
+      x_1 = x_1,
+      location = 1.5,
+      summary_function = NULL,
+      posthoc_power = TRUE
+    )
+    testthat::expect_null(results_1$x_1$power)
+    testthat::expect_true(abs(results_1_pw$x_1$power - 0.398) < 0.01)
   }
 )
