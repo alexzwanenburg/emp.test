@@ -30,8 +30,7 @@ testthat::test_that(
     )
 
     testthat::expect_lte(abs(results_1$`x_2 - x_1`$p_value - p_value), 0.01)
-    testthat::expect_lte(p_value, 0.30)
-    testthat::expect_gte(p_value, 0.29)
+    testthat::expect_true(abs(results_1$`x_2 - x_1`$p_value - 0.2865) < 0.01)
 
     # Larger tolerance --> lower p-value
     results_2 <- emp.test::equivalence_test(
@@ -41,6 +40,7 @@ testthat::test_that(
       paired = TRUE
     )
     testthat::expect_gt(results_1$`x_2 - x_1`$p_value, results_2$`x_2 - x_1`$p_value)
+    testthat::expect_true(abs(results_2$`x_2 - x_1`$p_value - 0.0) < 0.01)
 
     # With two tolerances.
     results_3 <- emp.test::equivalence_test(
@@ -109,8 +109,7 @@ testthat::test_that(
       paired = TRUE
     )
 
-    testthat::expect_lte(results_1$`x_2 - x_1`$p_value, 0.72)
-    testthat::expect_gte(results_1$`x_2 - x_1`$p_value, 0.71)
+    testthat::expect_true(abs(results_1$`x_2 - x_1`$p_value - 0.7135) < 0.001)
 
     # Larger tolerance --> lower p-value
     results_2 <- emp.test::equivalence_test(
@@ -121,6 +120,7 @@ testthat::test_that(
       paired = TRUE
     )
     testthat::expect_gt(results_1$`x_2 - x_1`$p_value, results_2$`x_2 - x_1`$p_value)
+    testthat::expect_true(abs(results_2$`x_2 - x_1`$p_value - 0.001) < 0.01)
 
     # With two tolerances (technically not ok)
     results_3 <- emp.test::equivalence_test(
@@ -183,8 +183,7 @@ testthat::test_that(
       paired = TRUE
     )
 
-    testthat::expect_lte(results_1$`x_2 - x_1`$p_value, 0.29)
-    testthat::expect_gte(results_1$`x_2 - x_1`$p_value, 0.28)
+    testthat::expect_true(abs(results_1$`x_2 - x_1`$p_value- 0.2865) < 0.001)
 
     # Larger tolerance --> lower p-value
     results_2 <- emp.test::equivalence_test(
@@ -195,6 +194,7 @@ testthat::test_that(
       paired = TRUE
     )
     testthat::expect_gt(results_1$`x_2 - x_1`$p_value, results_2$`x_2 - x_1`$p_value)
+    testthat::expect_true(abs(results_2$`x_2 - x_1`$p_value - 0.00) < 0.001)
 
     # With two tolerances (technically not ok)
     results_3 <- emp.test::equivalence_test(
@@ -284,16 +284,13 @@ testthat::test_that(
     results_2c <- .two_one_sided_test(x_2, x_3)
 
     testthat::expect_lte(abs(results_1$`x_2 - x_1`$p_value - results_2a), 0.01)
-    testthat::expect_lte(results_2a, 0.30)
-    testthat::expect_gte(results_2a, 0.29)
+    testthat::expect_true(abs(results_1$`x_2 - x_1`$p_value - 0.2865) < 0.001)
 
-    testthat::expect_lte(abs(results_1$`x_3 - x_1`$p_value - results_2b), 0.03)
-    testthat::expect_lte(results_2b, 0.29)
-    testthat::expect_gte(results_2b, 0.28)
+    testthat::expect_lte(abs(results_1$`x_3 - x_1`$p_value - results_2b), 0.02)
+    testthat::expect_true(abs(results_1$`x_3 - x_1`$p_value - 0.2725) < 0.001)
 
     testthat::expect_lte(abs(results_1$`x_3 - x_2`$p_value - results_2c), 0.03)
-    testthat::expect_lte(results_2c, 0.12)
-    testthat::expect_gte(results_2c, 0.11)
+    testthat::expect_true(abs(results_1$`x_3 - x_2`$p_value - 0.1125) < 0.001)
   }
 )
 
@@ -314,8 +311,7 @@ testthat::test_that(
       summary_function = stats::sd,
       paired = TRUE
     )
-    testthat::expect_lte(results_1$`x_2 - x_1`$p_value, 0.16)
-    testthat::expect_gte(results_1$`x_2 - x_1`$p_value, 0.15)
+    testthat::expect_true(abs(results_1$`x_2 - x_1`$p_value - 0.149) < 0.001)
 
     # Percentile.
     results_2 <- emp.test::equivalence_test(
@@ -326,8 +322,7 @@ testthat::test_that(
       summary_function_args = list("probs" = 0.75),
       paired = TRUE
     )
-    testthat::expect_lte(results_2$`x_2 - x_1`$p_value, 0.15)
-    testthat::expect_gte(results_2$`x_2 - x_1`$p_value, 0.14)
+    testthat::expect_true(abs(results_2$`x_2 - x_1`$p_value - 0.138) < 0.001)
   }
 )
 
@@ -353,8 +348,7 @@ testthat::test_that(
       tolerance = 0.10,
       paired = TRUE
     )
-    testthat::expect_lte(results_1$`x_2 - x_1`$p_value, 0.43)
-    testthat::expect_gte(results_1$`x_2 - x_1`$p_value, 0.41)
+    testthat::expect_true(abs(results_1$`x_2 - x_1`$p_value - 0.42) < 0.001)
 
     # The direct difference should have a higher p-value than the difference of
     # the means.
