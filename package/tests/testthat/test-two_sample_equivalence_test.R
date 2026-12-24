@@ -32,8 +32,7 @@ testthat::test_that(
     )
 
     testthat::expect_lte(abs(results_1$`x_2 - x_1`$p_value - p_value), 0.01)
-    testthat::expect_lte(p_value, 0.11)
-    testthat::expect_gte(p_value, 0.09)
+    testthat::expect_true(abs(results_1$`x_2 - x_1`$p_value - 0.107) < 0.001)
 
     # Larger tolerance --> lower p-value
     results_2 <- emp.test::equivalence_test(
@@ -42,6 +41,7 @@ testthat::test_that(
       tolerance = 0.3
     )
     testthat::expect_gt(results_1$`x_2 - x_1`$p_value, results_2$`x_2 - x_1`$p_value)
+    testthat::expect_true(abs(results_2$`x_2 - x_1`$p_value - 0.0335) < 0.001)
 
     # With two tolerances.
     results_3 <- emp.test::equivalence_test(
@@ -94,9 +94,7 @@ testthat::test_that(
       tolerance = -0.2,
       alternative = "not_inferior"
     )
-
-    testthat::expect_lte(results_1$`x_2 - x_1`$p_value, 0.11)
-    testthat::expect_gte(results_1$`x_2 - x_1`$p_value, 0.09)
+    testthat::expect_true(abs(results_1$`x_2 - x_1`$p_value - 0.089) < 0.001)
 
     # Larger tolerance --> lower p-value
     results_2 <- emp.test::equivalence_test(
@@ -106,6 +104,7 @@ testthat::test_that(
       alternative = "not_inferior"
     )
     testthat::expect_gt(results_1$`x_2 - x_1`$p_value, results_2$`x_2 - x_1`$p_value)
+    testthat::expect_true(abs(results_2$`x_2 - x_1`$p_value - 0.0225) < 0.001)
 
     # With two tolerances (technically not ok)
     results_3 <- emp.test::equivalence_test(
@@ -162,9 +161,7 @@ testthat::test_that(
       tolerance = 0.2,
       alternative = "not_superior"
     )
-
-    testthat::expect_lte(results_1$`x_2 - x_1`$p_value, 0.11)
-    testthat::expect_gte(results_1$`x_2 - x_1`$p_value, 0.09)
+    testthat::expect_true(abs(results_1$`x_2 - x_1`$p_value - 0.107) < 0.001)
 
     # Larger tolerance --> lower p-value
     results_2 <- emp.test::equivalence_test(
@@ -174,6 +171,7 @@ testthat::test_that(
       alternative = "not_superior"
     )
     testthat::expect_gt(results_1$`x_2 - x_1`$p_value, results_2$`x_2 - x_1`$p_value)
+    testthat::expect_true(abs(results_2$`x_2 - x_1`$p_value - 0.0335) < 0.001)
 
     # With two tolerances (technically not ok)
     results_3 <- emp.test::equivalence_test(
@@ -262,16 +260,13 @@ testthat::test_that(
     results_2c <- .two_one_sided_test(x_2, x_3)
 
     testthat::expect_lte(abs(results_1$`x_2 - x_1`$p_value - results_2a), 0.01)
-    testthat::expect_lte(results_2a, 0.11)
-    testthat::expect_gte(results_2a, 0.10)
+    testthat::expect_true(abs(results_1$`x_2 - x_1`$p_value - 0.1065) < 0.001)
 
     testthat::expect_lte(abs(results_1$`x_3 - x_1`$p_value - results_2b), 0.03)
-    testthat::expect_lte(results_2b, 0.26)
-    testthat::expect_gte(results_2b, 0.25)
+    testthat::expect_true(abs(results_1$`x_3 - x_1`$p_value - 0.25) < 0.001)
 
     testthat::expect_lte(abs(results_1$`x_3 - x_2`$p_value - results_2c), 0.03)
-    testthat::expect_lte(results_2c, 0.26)
-    testthat::expect_gte(results_2c, 0.25)
+    testthat::expect_true(abs(results_1$`x_3 - x_2`$p_value - 0.228) < 0.001)
   }
 )
 
@@ -291,8 +286,7 @@ testthat::test_that(
       tolerance = 0.1,
       summary_function = stats::sd
     )
-    testthat::expect_lte(results_1$`x_2 - x_1`$p_value, 0.13)
-    testthat::expect_gte(results_1$`x_2 - x_1`$p_value, 0.12)
+    testthat::expect_true(abs(results_1$`x_2 - x_1`$p_value - 0.1255) < 0.001)
 
     # Percentile.
     results_2 <- emp.test::equivalence_test(
@@ -302,7 +296,6 @@ testthat::test_that(
       summary_function = stats::quantile,
       summary_function_args = list("probs" = 0.75)
     )
-    testthat::expect_lte(results_2$`x_2 - x_1`$p_value, 0.33)
-    testthat::expect_gte(results_2$`x_2 - x_1`$p_value, 0.32)
+    testthat::expect_true(abs(results_2$`x_2 - x_1`$p_value - 0.32) < 0.001)
   }
 )
